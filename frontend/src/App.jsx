@@ -7,6 +7,7 @@ import DashboardLayout from './components/common/DashboardLayout';
 import ScrollToTop from './components/common/ScrollToTop';
 import ScrollToTopButton from './components/common/ScrollToTopButton';
 import CookieConsent from './components/common/CookieConsent';
+import InstallAppBanner from './components/common/InstallAppBanner';
 import PageTitle from './components/common/PageTitle';
 import PublicNavbar from './components/common/PublicNavbar';
 import Footer from './components/common/Footer';
@@ -84,6 +85,7 @@ function App() {
       <PageTitle />
       <ScrollToTopButton />
       <CookieConsent />
+      <InstallAppBanner />
       <Toaster
         position="top-right"
         toastOptions={{

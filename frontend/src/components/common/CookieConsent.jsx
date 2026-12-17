@@ -27,7 +27,12 @@ const CookieConsent = () => {
     const save = (choice, values) => {
         OPTIONAL.forEach(({ key }) => localStorage.setItem(`pref_${key}`, String(!!values[key])));
         localStorage.setItem('cookie_consent', choice);
+        close();
+    };
+
+    const close = () => {
         setIsVisible(false);
+        window.dispatchEvent(new Event('cookie-consent-closed'));
     };
 
     const all = (on) => Object.fromEntries(OPTIONAL.map(({ key }) => [key, on]));
@@ -94,7 +99,7 @@ const CookieConsent = () => {
                     </button>
                 </div>
 
-                <button type="button" onClick={() => setIsVisible(false)} className="cookie-close-btn" aria-label="Close (ask again next visit)">
+                <button type="button" onClick={close} className="cookie-close-btn" aria-label="Close (ask again next visit)">
                     <X size={18} />
                 </button>
             </div>
