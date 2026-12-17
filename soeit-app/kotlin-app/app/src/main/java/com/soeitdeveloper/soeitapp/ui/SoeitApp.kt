@@ -277,7 +277,7 @@ private fun DrawerContent(user: User, current: Dest?, onSelect: (Dest) -> Unit, 
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(user.name, user.profileImage, 44.dp)
+                    Avatar(user.name, user.profileImage, size = 44.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(user.name, color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

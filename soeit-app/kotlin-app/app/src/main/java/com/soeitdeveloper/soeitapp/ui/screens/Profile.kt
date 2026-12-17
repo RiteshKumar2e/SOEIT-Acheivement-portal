@@ -123,7 +123,7 @@ fun ProfileScreen(nav: AppNav) {
         AppCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box {
-                    Avatar(u.name, u.profileImage, 96.dp)
+                    Avatar(u.name, u.profileImage, size = 96.dp)
                     Surface(
                         onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                         shape = CircleShape, color = Brand.Navy, modifier = Modifier.align(Alignment.BottomEnd).size(34.dp).border(2.dp, Color.White, CircleShape),
@@ -359,7 +359,7 @@ fun PortfolioScreen(nav: AppNav, userId: String) {
         item {
             AppCard {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Avatar(s.name, s.profileImage, 84.dp)
+                    Avatar(s.name, s.profileImage, size = 84.dp)
                     Spacer(Modifier.height(10.dp))
                     Text(s.name, style = MaterialTheme.typography.titleLarge)
                     Text(listOfNotNull(s.department, s.batch?.let { "Batch $it" }).joinToString(" · "), color = Brand.Slate500)

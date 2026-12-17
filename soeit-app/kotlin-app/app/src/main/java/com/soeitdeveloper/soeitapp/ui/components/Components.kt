@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
+import androidx.core.net.toUri
 import android.util.LruCache
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -83,8 +83,8 @@ fun LoadingBox(modifier: Modifier = Modifier, text: String = "Loading…") {
 fun MessageBox(
     icon: ImageVector,
     title: String,
-    message: String? = null,
     modifier: Modifier = Modifier,
+    message: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
@@ -107,11 +107,11 @@ fun MessageBox(
 
 @Composable
 fun ErrorBox(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) =
-    MessageBox(Icons.Outlined.CloudOff, "Couldn't load", message, modifier, "Try again", onRetry)
+    MessageBox(Icons.Outlined.CloudOff, "Couldn't load", modifier, message, "Try again", onRetry)
 
 @Composable
 fun EmptyBox(title: String, message: String? = null, icon: ImageVector = Icons.Outlined.Inbox, actionLabel: String? = null, onAction: (() -> Unit)? = null) =
-    MessageBox(icon, title, message, Modifier, actionLabel, onAction)
+    MessageBox(icon, title, Modifier, message, actionLabel, onAction)
 
 /**
  * The standard body of a list screen: loading, error, then a pull-to-refresh list.
@@ -266,7 +266,7 @@ fun RemoteImage(url: String?, modifier: Modifier = Modifier, contentScale: Conte
 }
 
 @Composable
-fun Avatar(name: String, imageUrl: String?, size: Dp = 44.dp, modifier: Modifier = Modifier) {
+fun Avatar(name: String, imageUrl: String?, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     val initials = name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase().ifEmpty { "U" }
     val m = modifier.size(size).clip(CircleShape)
     RemoteImage(imageUrl, m) {
@@ -314,7 +314,7 @@ fun Context.openLink(raw: String?, toast: (String) -> Unit = {}) {
         }
     }
     try {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(Intent(Intent.ACTION_VIEW, link.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
         toast("No app found to open this link")
     }

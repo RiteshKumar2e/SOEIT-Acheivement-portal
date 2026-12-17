@@ -58,6 +58,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -166,9 +167,9 @@ fun debounced(text: String, ms: Long = 450): String {
 /** Paged list state: keeps loaded pages and loads the next one on demand. */
 private class Pager<T>(private val idOf: (T) -> String, private val load: suspend (Int) -> Page<T>) {
     val items = mutableStateListOf<T>()
-    var page by mutableStateOf(0)
-    var pages by mutableStateOf(1)
-    var total by mutableStateOf(0)
+    var page by mutableIntStateOf(0)
+    var pages by mutableIntStateOf(1)
+    var total by mutableIntStateOf(0)
     var loadingMore by mutableStateOf(false)
     suspend fun first(): List<T> { val p = load(1); items.clear(); items.addAll(p.items.distinctBy(idOf)); page = 1; pages = p.pages; total = p.total; return items.toList() }
     suspend fun more() {
@@ -431,7 +432,7 @@ fun UploadAchievementScreen(nav: AppNav, editId: String?) {
     var tags by rememberSaveable { mutableStateOf("") }
     var isPublic by rememberSaveable { mutableStateOf(true) }
     val files = remember { mutableStateListOf<Upload>() }
-    var existingFiles by remember { mutableStateOf(0) }
+    var existingFiles by remember { mutableIntStateOf(0) }
     var errors by remember { mutableStateOf(mapOf<String, String>()) }
     var saving by remember { mutableStateOf(false) }
     var loadingEdit by remember { mutableStateOf(editId != null) }

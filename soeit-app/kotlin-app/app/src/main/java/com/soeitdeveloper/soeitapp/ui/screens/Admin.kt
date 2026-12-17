@@ -93,7 +93,7 @@ fun StudentsScreen(nav: AppNav) {
             var menu by remember { mutableStateOf(false) }
             AppCard(onClick = { nav.go(Routes.portfolio(s.id)) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(s.name, s.profileImage, 46.dp)
+                    Avatar(s.name, s.profileImage, size = 46.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -189,7 +189,7 @@ fun FacultyScreen(nav: AppNav) {
 private fun FacultyCard(f: User, onEmail: () -> Unit, actions: @Composable () -> Unit) {
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(f.name, f.profileImage, 46.dp)
+            Avatar(f.name, f.profileImage, size = 46.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(f.name, style = MaterialTheme.typography.titleSmall)
@@ -245,7 +245,7 @@ fun ReportsScreen(nav: AppNav) {
             AppCard(onClick = { nav.go(Routes.portfolio(t.id)) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("#${i + 1}", style = MaterialTheme.typography.titleMedium, color = if (i < 3) Brand.Gold else Brand.Slate500, modifier = Modifier.width(40.dp))
-                    Avatar(t.name, null, 40.dp)
+                    Avatar(t.name, null, size = 40.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(t.name, style = MaterialTheme.typography.titleSmall)

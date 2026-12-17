@@ -1,6 +1,7 @@
 package com.soeitdeveloper.soeitapp.data
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,18 +32,18 @@ class Session(context: Context) {
 
     fun signIn(token: String, user: User) {
         Api.token = token
-        prefs.edit().putString(KEY_TOKEN, token).putString(KEY_USER, user.raw.toString()).apply()
+        prefs.edit { putString(KEY_TOKEN, token); putString(KEY_USER, user.raw.toString()) }
         _user.value = user
     }
 
     fun update(user: User) {
-        prefs.edit().putString(KEY_USER, user.raw.toString()).apply()
+        prefs.edit { putString(KEY_USER, user.raw.toString()) }
         _user.value = user
     }
 
     fun clear() {
         Api.token = null
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
         _user.value = null
     }
 

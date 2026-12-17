@@ -469,7 +469,7 @@ fun LeaderboardScreen(nav: AppNav) {
                         Text("${i + 1}", fontWeight = FontWeight.Bold, color = if (i < 3) Color.White else Brand.Slate600)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Avatar(r.name, r.profileImage, 42.dp)
+                    Avatar(r.name, r.profileImage, size = 42.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(r.name + if (r.id == nav.user.id) " (you)" else "", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

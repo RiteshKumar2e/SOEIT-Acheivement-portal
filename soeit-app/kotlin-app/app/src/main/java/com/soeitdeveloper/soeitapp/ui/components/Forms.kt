@@ -100,7 +100,7 @@ fun AppField(
 fun PasswordField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String = "Password",
+    label: String,
     modifier: Modifier = Modifier,
     error: String? = null,
     supporting: String? = null,

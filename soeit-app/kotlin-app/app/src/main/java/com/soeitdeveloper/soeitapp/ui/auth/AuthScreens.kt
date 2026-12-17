@@ -101,7 +101,18 @@ private sealed interface AuthStep {
 
 @Composable
 fun AuthFlow(session: Session) {
-    var step by remember { mutableStateOf<AuthStep>(AuthStep.Welcome) }
+    // Saved as text so the current step survives rotation and the app being sent to the background.
+    var step by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<AuthStep, String>(
+        save = { when (it) {
+            AuthStep.Welcome -> "w"; AuthStep.Login -> "l"; AuthStep.Register -> "r"; AuthStep.Forgot -> "f"
+            is AuthStep.Otp -> "o:" + it.email; is AuthStep.Pending -> "p:" + it.message
+        } },
+        restore = { when {
+            it == "l" -> AuthStep.Login; it == "r" -> AuthStep.Register; it == "f" -> AuthStep.Forgot
+            it.startsWith("o:") -> AuthStep.Otp(it.drop(2)); it.startsWith("p:") -> AuthStep.Pending(it.drop(2))
+            else -> AuthStep.Welcome
+        } },
+    )) { mutableStateOf<AuthStep>(AuthStep.Welcome) }
     BackHandler(enabled = step != AuthStep.Welcome) {
         step = when (step) { is AuthStep.Otp -> AuthStep.Register; else -> AuthStep.Welcome }
     }
@@ -252,7 +263,7 @@ private fun LoginScreen(session: Session, onBack: () -> Unit, onRegister: () -> 
         AppField(email, { email = it; fieldErrors = fieldErrors - "email" }, "Email or Enrollment No.", leading = Icons.Outlined.Email,
             error = fieldErrors["email"], keyboardType = KeyboardType.Email, capitalization = KeyboardCapitalization.None,
             placeholder = "name@arkajainuniversity.ac.in")
-        PasswordField(password, { password = it; fieldErrors = fieldErrors - "password" }, leading = Icons.Outlined.Lock,
+        PasswordField(password, { password = it; fieldErrors = fieldErrors - "password" }, "Password", leading = Icons.Outlined.Lock,
             error = fieldErrors["password"], onDone = { submit() })
         TextButton(onClick = onForgot, modifier = Modifier.align(Alignment.End)) { Text("Forgot password?") }
         Spacer(Modifier.height(8.dp))
@@ -273,7 +284,9 @@ private fun LoginScreen(session: Session, onBack: () -> Unit, onRegister: () -> 
 @Composable
 private fun RegisterScreen(onBack: () -> Unit, onSignIn: () -> Unit, onOtpSent: (String) -> Unit) {
     var role by rememberSaveable { mutableStateOf("student") }
-    val f = remember { mutableStateMapOf<String, String>() }
+    // Kept across rotation so a half-filled form is not lost.
+    val f = rememberSaveable(saver = androidx.compose.runtime.saveable.Saver<androidx.compose.runtime.snapshots.SnapshotStateMap<String, String>, HashMap<String, String>>(
+        save = { HashMap(it) }, restore = { m -> mutableStateMapOf<String, String>().apply { putAll(m) } })) { mutableStateMapOf() }
     var errors by remember { mutableStateOf(mapOf<String, String>()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -354,7 +367,7 @@ private fun RegisterScreen(onBack: () -> Unit, onSignIn: () -> Unit, onOtpSent: 
                 DropdownField(v("section"), Catalog.SECTIONS, { set("section", it) }, "Section", Modifier.weight(1f))
             }
         }
-        PasswordField(v("password"), { set("password", it) }, error = errors["password"], leading = Icons.Outlined.Lock, imeAction = ImeAction.Next,
+        PasswordField(v("password"), { set("password", it) }, "Password", error = errors["password"], leading = Icons.Outlined.Lock, imeAction = ImeAction.Next,
             supporting = "8+ characters with upper and lower case, a number and a symbol")
         PasswordField(v("confirm"), { set("confirm", it) }, "Confirm password", error = errors["confirm"], leading = Icons.Outlined.Lock, onDone = { submit() })
         Spacer(Modifier.height(12.dp))
