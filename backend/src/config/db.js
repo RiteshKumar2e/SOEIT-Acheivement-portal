@@ -283,12 +283,20 @@ const initSchema = async (client) => {
   console.log('✅ Migration checks completed for course tracking columns');
 };
 
+// Demo account credentials come from environment variables (backend/.env locally,
+// the host's environment settings in production) so no password lives in the code.
+// An account is skipped when its email or password variable is not set.
 const seedDemoUsers = async (client) => {
+  const env = process.env;
   const demoUsers = [
-    { name: 'Demo Student', email: 'student@soeit.ac.in', enrollmentNo: 'AJU/221403', password: 'Test@123', role: 'student', department: 'CSE', batch: '2022', semester: 4 },
-    { name: 'Demo Faculty', email: 'faculty@soeit.ac.in', enrollmentNo: 'AJU/FACULTY', password: 'Faculty@123', role: 'faculty', department: 'CSE' },
-    { name: 'System Admin', email: 'admin@soeit.ac.in', enrollmentNo: 'AJU/ADMIN', password: 'Admin@123', role: 'admin', department: 'Other' },
-  ];
+    { name: 'Demo Student', email: env.DEMO_STUDENT_EMAIL, enrollmentNo: env.DEMO_STUDENT_ENROLLMENT, password: env.DEMO_STUDENT_PASSWORD, role: 'student', department: 'CSE', batch: '2022', semester: 4 },
+    { name: 'Demo Faculty', email: env.DEMO_FACULTY_EMAIL, enrollmentNo: env.DEMO_FACULTY_ENROLLMENT, password: env.DEMO_FACULTY_PASSWORD, role: 'faculty', department: 'CSE' },
+    { name: 'System Admin', email: env.DEMO_ADMIN_EMAIL, enrollmentNo: env.DEMO_ADMIN_ENROLLMENT, password: env.DEMO_ADMIN_PASSWORD, role: 'admin', department: 'Other' },
+  ].filter((u) => {
+    if (u.email && u.password) return true;
+    console.log(`⏭️  Demo ${u.role} not configured (DEMO_${u.role.toUpperCase()}_EMAIL / _PASSWORD missing), skipping.`);
+    return false;
+  });
 
   for (const u of demoUsers) {
     try {
