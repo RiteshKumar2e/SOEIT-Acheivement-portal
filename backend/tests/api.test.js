@@ -4,7 +4,7 @@
  */
 const { test, before, after, describe } = require('node:test');
 const assert = require('node:assert/strict');
-const { start, stop, api, login, makeUser, getDb, PASSWORD, PNG_1PX, PDF_MIN } = require('./helpers');
+const { start, stop, api, login, makeUser, getDb, PASSWORD, testPassword, PNG_1PX, PDF_MIN } = require('./helpers');
 const { cache } = require('../src/utils/cache');
 
 let admin, faculty, studentA, studentB;
@@ -102,13 +102,13 @@ describe('CORS', () => {
 
 describe('authentication', () => {
     test('wrong password is a generic 401', async () => {
-        const r = await api('POST', '/api/auth/login', { json: { email: studentA.email, password: 'Wrong!Pass1' } });
+        const r = await api('POST', '/api/auth/login', { json: { email: studentA.email, password: testPassword() } });
         assert.equal(r.status, 401);
         assert.equal(r.body.message, 'Invalid credentials');
     });
 
     test('unknown account gets the same answer as a wrong password', async () => {
-        const r = await api('POST', '/api/auth/login', { json: { email: 'nobody@example.test', password: 'Wrong!Pass1' } });
+        const r = await api('POST', '/api/auth/login', { json: { email: 'nobody@example.test', password: testPassword() } });
         assert.equal(r.status, 401);
         assert.equal(r.body.message, 'Invalid credentials');
     });
@@ -122,7 +122,7 @@ describe('authentication', () => {
         const victim = await makeUser('student');
         let last;
         for (let i = 0; i < 11; i++) {
-            last = await api('POST', '/api/auth/login', { json: { email: victim.email, password: `Wrong!Pass${i}` } });
+            last = await api('POST', '/api/auth/login', { json: { email: victim.email, password: testPassword() } });
         }
         assert.equal(last.status, 429);
         // Even the correct password is refused while locked.
@@ -148,7 +148,7 @@ describe('authentication', () => {
     });
 
     test('reset-password rejects malformed tokens', async () => {
-        const r = await api('PUT', '/api/auth/reset-password/../../etc', { json: { password: 'New!Passw0rd' } });
+        const r = await api('PUT', '/api/auth/reset-password/../../etc', { json: { password: testPassword() } });
         assert.ok([400, 404].includes(r.status));
     });
 
@@ -157,7 +157,7 @@ describe('authentication', () => {
         const oldToken = await login(user.email);
         await new Promise((r) => setTimeout(r, 1100)); // tokens have 1-second resolution
         const r = await api('PUT', '/api/auth/change-password', {
-            token: oldToken, json: { currentPassword: PASSWORD, newPassword: 'Brand!New2pass' },
+            token: oldToken, json: { currentPassword: PASSWORD, newPassword: testPassword() },
         });
         assert.equal(r.status, 200);
         await new Promise((res) => setTimeout(res, 1100));
@@ -176,7 +176,7 @@ describe('authentication', () => {
 describe('registration and OTP', () => {
     test('invalid email and missing name are rejected', async () => {
         const r = await api('POST', '/api/auth/register', {
-            json: { name: 'A', email: 'not-an-email', password: 'Str0ng!Pass', department: 'BCA' },
+            json: { name: 'A', email: 'not-an-email', password: PASSWORD, department: 'BCA' },
         });
         assert.equal(r.status, 400);
     });
@@ -184,7 +184,7 @@ describe('registration and OTP', () => {
     test('self-registration can never create an admin', async () => {
         const email = 'wannabe-admin@example.test';
         const r = await api('POST', '/api/auth/register', {
-            json: { name: 'Wannabe Admin', email, password: 'Str0ng!Pass', department: 'BCA', role: 'admin' },
+            json: { name: 'Wannabe Admin', email, password: PASSWORD, department: 'BCA', role: 'admin' },
         });
         assert.equal(r.status, 200);
         assert.equal(cache.get(`signup_${email}`).role, 'student');
@@ -193,7 +193,7 @@ describe('registration and OTP', () => {
     test('OTP cannot be brute-forced: session ends after 5 wrong codes', async () => {
         const email = 'otp-victim@example.test';
         const reg = await api('POST', '/api/auth/register', {
-            json: { name: 'Otp Victim', email, password: 'Str0ng!Pass', department: 'BCA' },
+            json: { name: 'Otp Victim', email, password: PASSWORD, department: 'BCA' },
         });
         assert.equal(reg.status, 200);
         const real = cache.get(`signup_${email}`).otp;
@@ -211,7 +211,7 @@ describe('registration and OTP', () => {
     test('correct OTP creates the student account', async () => {
         const email = 'new-student@example.test';
         await api('POST', '/api/auth/register', {
-            json: { name: 'New Student', email, password: 'Str0ng!Pass', department: 'BCA' },
+            json: { name: 'New Student', email, password: PASSWORD, department: 'BCA' },
         });
         const otp = cache.get(`signup_${email}`).otp;
         const r = await api('POST', '/api/auth/verify-otp', { json: { email, otp } });

@@ -36,7 +36,10 @@ const stop = async () => {
     try { fs.unlinkSync(dbFile); } catch { /* ignore */ }
 };
 
-const PASSWORD = 'Str0ng!Passw0rd';
+// Passwords are generated per run so no password-like literal lives in the repo
+// (secret scanners flag those) and nothing here is reusable anywhere else.
+const testPassword = () => `Aa1!${crypto.randomBytes(6).toString('hex')}`;
+const PASSWORD = testPassword();
 
 /** Creates a user directly in the test DB. */
 const makeUser = async (role, overrides = {}) => {
@@ -85,4 +88,4 @@ const PNG_1PX = Buffer.from(
 );
 const PDF_MIN = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
 
-module.exports = { start, stop, api, login, makeUser, getDb, PASSWORD, PNG_1PX, PDF_MIN };
+module.exports = { start, stop, api, login, makeUser, getDb, PASSWORD, testPassword, PNG_1PX, PDF_MIN };
