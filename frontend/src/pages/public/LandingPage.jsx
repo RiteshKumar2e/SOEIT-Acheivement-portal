@@ -303,7 +303,7 @@ const LandingPage = () => {
 
                         <div className="flex gap-4 items-center">
                             <Link to="/login" className="btn btn-gold btn-lg">
-                                Explore Opportunities <ArrowRight size={18} />
+                                Sign In to Get Started <ArrowRight size={18} />
                             </Link>
                             <Link to="/register" className="btn btn-secondary-yellow btn-lg">
                                 Register Now

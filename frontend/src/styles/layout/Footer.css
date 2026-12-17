@@ -308,3 +308,7 @@
         gap: 0.75rem;
     }
 }
+.footer-social-wrapper { margin-top: 1rem; }
+.footer-built-by a { color: #c9a227; font-weight: 600; text-decoration: none; }
+.footer-built-by a:hover { text-decoration: underline; }
+.footer-built-by .footer-built-name { color: #c9a227; font-weight: 600; }

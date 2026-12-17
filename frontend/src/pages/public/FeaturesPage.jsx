@@ -10,7 +10,7 @@ const features = [
     { icon: Award, color: '#003366', title: 'Points & Recognition', points: ['Tiered points system (10–100)', 'Level-based rewards', 'Performance comparison', 'Department ranking'] },
     { icon: TrendingUp, color: '#003366', title: 'Performance Tracking', points: ['Semester-wise tracking', 'Progress over time', 'Category breakdown', 'Peer benchmarking'] },
     { icon: Search, color: '#003366', title: 'Smart Filtering', points: ['Multi-parameter search', 'Status-based filtering', 'Category & level filters', 'Paginated results'] },
-    { icon: Zap, color: '#003366', title: 'Fast & Secure', points: ['JWT authentication', 'Role-based access control', 'Helmet security headers', 'Input sanitization'] },
+    { icon: Zap, color: '#003366', title: 'Fast & Secure', points: ['Secure sign-in with email verification', 'Separate student, faculty and admin access', 'Faculty accounts approved by admin', 'You control who sees your portfolio'] },
 ];
 
 const FeaturesPage = () => (

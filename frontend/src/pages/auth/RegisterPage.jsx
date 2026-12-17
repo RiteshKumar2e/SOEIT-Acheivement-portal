@@ -42,7 +42,7 @@ const AJU_STUDENTS_MAP = new Map(AJU_STUDENTS_LIST.map(s => [s.enrollmentNo.toUp
 const UniversityHeader = () => (
     <div className="auth-header">
         <div className="auth-logo-group">
-            <div className="auth-logo">JGi</div>
+            <div className="auth-logo">AJU</div>
             <div className="auth-divider" />
             <div className="auth-title-column">
                 <div className="auth-university-name">
@@ -60,6 +60,21 @@ const DEPARTMENTS = {
     'B.Tech': ['CSE', 'AIDS (IBM)', 'AIML', 'ME', 'EEE', 'DS', 'IOT'],
     'BCA': ['BCA (Regular)', 'AIDL', 'Cybersecurity'],
     'Diploma': ['DCSE', 'DME', 'DEEE'],
+};
+
+// Course length in years, by department group (used to build the batch list).
+const COURSE_YEARS = { 'B.Tech': 4, 'BCA': 3, 'Diploma': 3 };
+const groupOf = (dept) => Object.keys(DEPARTMENTS).find(g => DEPARTMENTS[g].includes(dept));
+
+// Batch is stored as "YYYY-YY", e.g. 2022-26.
+const batchOptions = (dept) => {
+    const years = COURSE_YEARS[groupOf(dept)] || 4;
+    const now = new Date().getFullYear();
+    const list = [];
+    for (let start = now + 1; start >= now - 6; start--) {
+        list.push(`${start}-${String(start + years).slice(-2)}`);
+    }
+    return list;
 };
 
 // Define Field component OUTSIDE the main component to prevent focus loss during state updates
@@ -199,11 +214,11 @@ const RegisterPage = () => {
 
         if (form.role === 'student') {
             if (!form.batch) e.batch = 'Batch is required';
-            else if (!/^\d{4}-(\d{2}|\d{4})$/.test(form.batch)) e.batch = 'Invalid format (e.g. 2022-26 or 2022-2026)';
+            else if (!/^\d{4}-\d{2}$/.test(form.batch)) e.batch = 'Please select your batch';
         }
 
         if (!form.enrollmentNo) {
-            e.enrollmentNo = 'Enrollment No. is required';
+            e.enrollmentNo = form.role === 'faculty' ? 'Employee ID is required' : 'Enrollment No. is required';
         } else if (form.role === 'student') {
             if (!/^AJU\//i.test(form.enrollmentNo)) {
                 e.enrollmentNo = 'Student Enrollment No. must start with AJU/';
@@ -220,7 +235,7 @@ const RegisterPage = () => {
                 }
             }
         } else if (form.role === 'faculty' && !/^ARKA\/AJU\//i.test(form.enrollmentNo)) {
-            e.enrollmentNo = 'Faculty ID must start with ARKA/AJU/';
+            e.enrollmentNo = 'Employee ID must start with ARKA/AJU/';
         }
         setErrors(e);
         return Object.keys(e).length === 0;
@@ -351,12 +366,19 @@ const RegisterPage = () => {
                         </button>
                     </div>
 
+                    {form.role === 'faculty' && (
+                        <div className="faculty-approval-note" role="note">
+                            <strong>Faculty accounts need admin approval.</strong> After you verify your email,
+                            an administrator checks your details before you can sign in. You'll be able to log in once it's approved.
+                        </div>
+                    )}
+
                     <form onSubmit={handleSubmit}>
                         <div className="form-row">
                             <Field
                                 name="enrollmentNo"
-                                label="Enrollment No."
-                                placeholder={form.role === 'student' ? "AJU/221403" : "ARKA/AJU/FACULTY"}
+                                label={form.role === 'student' ? 'Enrollment No.' : 'Employee ID'}
+                                placeholder={form.role === 'student' ? "AJU/221403" : "ARKA/AJU/1234"}
                                 required
                                 form={form}
                                 setForm={setForm}
@@ -398,16 +420,21 @@ const RegisterPage = () => {
                                 </div>
 
                                 <div className="form-row">
-                                    <Field
-                                        name="batch"
-                                        label="Batch Year"
-                                        placeholder="e.g. 2022-26 or 2022-2026"
-                                        required
-                                        form={form}
-                                        setForm={setForm}
-                                        errors={errors}
-                                        disabled={isPreFilled}
-                                    />
+                                    <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+                                        <label className="form-label">Batch *</label>
+                                        <select
+                                            className={`form-control ${errors.batch ? 'error' : ''} ${isPreFilled ? 'prefilled-field' : ''}`}
+                                            value={form.batch}
+                                            onChange={e => setForm(p => ({ ...p, batch: e.target.value }))}
+                                            disabled={isPreFilled}
+                                        >
+                                            <option value="">Select batch</option>
+                                            {[...new Set([form.batch, ...batchOptions(form.department)].filter(Boolean))].map(b => (
+                                                <option key={b} value={b}>{b}</option>
+                                            ))}
+                                        </select>
+                                        {errors.batch && <div className="input-error" style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors.batch}</div>}
+                                    </div>
                                     <div className="form-row-sm" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', flex: 1.2 }}>
                                         <div className="form-group" style={{ marginBottom: '1.25rem' }}>
                                             <label className="form-label">Semester</label>
@@ -438,15 +465,26 @@ const RegisterPage = () => {
                             </>
                         )}
                         {form.role === 'faculty' && (
-                            <Field
-                                name="department"
-                                label="Department"
-                                placeholder="Enter your department"
-                                required
-                                form={form}
-                                setForm={setForm}
-                                errors={errors}
-                            />
+                            <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+                                <label className="form-label">Department *</label>
+                                <select
+                                    className={`form-control ${errors.department ? 'error' : ''}`}
+                                    value={form.department}
+                                    onChange={e => setForm(p => ({ ...p, department: e.target.value }))}
+                                >
+                                    <option value="">Select Department</option>
+                                    {Object.entries(DEPARTMENTS).map(([group, depts]) => (
+                                        <optgroup key={group} label={group}>
+                                            {depts.map(d => <option key={d} value={d}>{d}</option>)}
+                                        </optgroup>
+                                    ))}
+                                    <optgroup label="Other">
+                                        <option value="Applied Sciences & Humanities">Applied Sciences &amp; Humanities</option>
+                                        <option value="Administration">Administration</option>
+                                    </optgroup>
+                                </select>
+                                {errors.department && <div className="input-error" style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem' }}>{errors.department}</div>}
+                            </div>
                         )}
 
                         <div className="form-row">

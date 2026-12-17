@@ -217,13 +217,24 @@ const StudentDashboard = () => {
                                 <span style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{user?.department} Department</span>
                             </div>
                             <div className="meta-divider" style={{ width: '1px', height: '14px', background: 'var(--border-primary)' }}></div>
-                            <span className="banner-meta-text" style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>BATCH: {user?.batch || '2024'}</span>
+                            <span className="banner-meta-text" style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>BATCH: {user?.batch || '—'}</span>
                             <div className="meta-divider" style={{ width: '1px', height: '14px', background: 'var(--border-primary)' }}></div>
                             <span className="banner-meta-text" style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>SEMESTER: {user?.semester || 'N/A'}</span>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {!user?.profilePublic && (
+                <div className="portfolio-optin-banner" role="note">
+                    <Globe size={20} aria-hidden="true" />
+                    <div>
+                        <strong>Your portfolio is private.</strong>
+                        <span> Make it public so recruiters and visitors can see your verified achievements in the Student Portfolios directory.</span>
+                    </div>
+                    <Link to="/profile" className="btn btn-primary btn-sm">Make it public</Link>
+                </div>
+            )}
 
             {/* Performance Metrics Grid */}
             <div className="dashboard-perf-metrics-grid" style={{ marginBottom: '2.5rem' }}>

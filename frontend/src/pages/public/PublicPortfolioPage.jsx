@@ -28,7 +28,7 @@ const PublicPortfolioPage = () => {
 
     useEffect(() => {
         if (!userId || userId === 'undefined') {
-            setError('Invalid Portfolio Protocol: Student ID missing in request');
+            setError('This portfolio link is incomplete.');
             setLoading(false);
             return;
         }
@@ -46,7 +46,6 @@ const PublicPortfolioPage = () => {
             .catch(err => {
                 const msg = err.response?.data?.message || 'Portfolio not found';
                 setError(msg);
-                toast.error(msg);
             })
             .finally(() => setLoading(false));
     }, [userId]);
@@ -172,17 +171,21 @@ const PublicPortfolioPage = () => {
             </div>
             <div style={{ maxWidth: 500 }}>
                 <h2 style={{ color: 'var(--text-primary)', fontWeight: 900, marginBottom: '0.5rem' }}>{/private/i.test(error) ? 'This portfolio is private' : 'Portfolio unavailable'}</h2>
-                <p style={{ color: 'var(--text-muted)', fontWeight: 600, lineHeight: 1.6 }}>{error}</p>
+                <p style={{ color: 'var(--text-muted)', fontWeight: 600, lineHeight: 1.6 }}>
+                    {/private/i.test(error)
+                        ? "This student hasn't made their portfolio public yet. Students can turn it on from their profile page."
+                        : error}
+                </p>
             </div>
-            <Link to={user?.role === 'student' ? '/dashboard' : '/'} className="btn btn-primary" style={{ fontWeight: 800, padding: '0.75rem 2rem' }}>Return to Terminal</Link>
+            <Link to={user?.role === 'student' ? '/dashboard' : '/'} className="btn btn-primary" style={{ fontWeight: 800, padding: '0.75rem 2rem' }}>{user?.role === 'student' ? 'Back to Dashboard' : 'Back to Home'}</Link>
         </div>
     );
 
     if (!data) return (
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-primary)', flexDirection: 'column', gap: '1rem' }}>
             <Trophy size={64} style={{ color: 'var(--text-muted)', opacity: 0.4 }} />
-            <h2 style={{ color: 'var(--text-secondary)' }}>Portfolio Not found</h2>
-            <Link to="/" className="btn btn-primary">Back Home</Link>
+            <h2 style={{ color: 'var(--text-secondary)' }}>Portfolio not found</h2>
+            <Link to="/" className="btn btn-primary">Back to Home</Link>
         </div>
     );
 
@@ -194,7 +197,7 @@ const PublicPortfolioPage = () => {
     return (
         <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
             {/* Action buttons */}
-            <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, display: 'flex', gap: '0.75rem' }}>
+            <div style={{ position: 'fixed', bottom: '1.5rem', right: '1.5rem', zIndex: 100, display: 'flex', gap: '0.75rem' }}>
                 <button className="btn btn-primary btn-sm" onClick={handleShare} style={{ backdropFilter: 'blur(10px)', fontWeight: 800 }}>
                     <Share2 size={14} /> Share Portfolio
                 </button>

@@ -27,6 +27,14 @@ const validatePassword = (password) => {
 };
 
 // @desc    Register student (Step 1: Send OTP)
+// Batch is stored as "YYYY-YY" (e.g. 2022-26). Accepts "2022-2026" or "2022 - 26".
+const normalizeBatch = (value) => {
+    if (value === undefined || value === null) return value;
+    const raw = String(value).trim();
+    const m = raw.match(/^(\d{4})\s*[-–/]\s*(\d{2}|\d{4})$/);
+    return m ? `${m[1]}-${m[2].slice(-2)}` : raw;
+};
+
 // @route   POST /api/auth/register
 exports.register = async (req, res, next) => {
     try {
@@ -56,7 +64,7 @@ exports.register = async (req, res, next) => {
         const registrationData = {
             name, email: emailLower, password, department,
             enrollmentNo: enrollmentNo?.trim() || undefined,
-            batch: batch?.trim() || undefined,
+            batch: normalizeBatch(batch) || undefined,
             semester: semester ? parseInt(semester, 10) : undefined,
             section: section?.trim() || undefined,
             role,
@@ -257,6 +265,7 @@ exports.updateProfile = async (req, res, next) => {
         ];
         const updates = {};
         allowedFields.forEach((field) => { if (req.body[field] !== undefined) updates[field] = req.body[field]; });
+        if (updates.batch !== undefined) updates.batch = normalizeBatch(updates.batch);
 
         if (req.file) {
             // Persistent Database Storage for Avatar

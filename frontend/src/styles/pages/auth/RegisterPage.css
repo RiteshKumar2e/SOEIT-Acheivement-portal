@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     padding: 3rem 1.5rem;
-    background: radial-gradient(circle at top right, rgba(139, 30, 30, 0.05) 0%, transparent 40%),
+    background: radial-gradient(circle at top right, rgba(0, 33, 71, 0.05) 0%, transparent 40%),
         radial-gradient(circle at bottom left, rgba(48, 54, 87, 0.05) 0%, transparent 40%),
         #ffffff;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -46,7 +46,7 @@
 .auth-divider {
     height: 60px;
     width: 2px;
-    background: #8B1E1E;
+    background: #002147;
 }
 
 .auth-title-column {
@@ -61,7 +61,7 @@
 }
 
 .auth-name-primary {
-    color: #8B1E1E;
+    color: #002147;
 }
 
 .auth-name-secondary {
@@ -76,7 +76,7 @@
 }
 
 .auth-naac-badge {
-    background: #8B1E1E;
+    background: #002147;
     color: #fff;
     font-size: 0.7rem;
     font-weight: 800;
@@ -135,8 +135,8 @@
 
 .role-btn.active {
     color: #ffffff;
-    background: #8B1E1E;
-    box-shadow: 0 4px 12px rgba(139, 30, 30, 0.2);
+    background: #002147;
+    box-shadow: 0 4px 12px rgba(0, 33, 71, 0.2);
 }
 
 .register-footer-text {
@@ -148,7 +148,7 @@
 }
 
 .register-link {
-    color: #8B1E1E !important;
+    color: #002147 !important;
     font-weight: 800 !important;
     text-decoration: none;
 }
@@ -406,7 +406,7 @@
 .resend-btn {
     background: none;
     border: none;
-    color: #8B1E1E;
+    color: #002147;
     font-weight: 800;
     font-size: 0.95rem;
     cursor: pointer;
@@ -447,4 +447,15 @@
     .otp-input-container {
         gap: 0.5rem;
     }
+}
+.faculty-approval-note {
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #e8d28a;
+    border-left: 4px solid #b38b1a;
+    border-radius: 8px;
+    background: #fffaf0;
+    color: #4a3b0f;
+    font-size: 0.85rem;
+    line-height: 1.5;
 }

@@ -9,7 +9,7 @@ import CaptchaCanvas from '../../components/common/CaptchaCanvas';
 const UniversityHeader = () => (
     <div className="auth-header">
         <div className="auth-logo-group">
-            <div className="auth-logo" style={{ background: '#8B1E1E' }}>JGi</div>
+            <div className="auth-logo">AJU</div>
             <div className="auth-divider" style={{ background: '#303657' }} />
             <div className="auth-title-column">
                 <div className="auth-university-name">
@@ -89,9 +89,9 @@ const AdminLoginPage = () => {
             <div style={{ width: '100%', maxWidth: '440px' }}>
                 <UniversityHeader />
 
-                <div className="card card-body" style={{ boxShadow: '0 10px 40px rgba(0,0,0,0.06)', border: '1px solid rgba(139,30,30,0.1)', borderRadius: 'var(--radius-xl)' }}>
+                <div className="card card-body" style={{ boxShadow: '0 10px 40px rgba(0,0,0,0.06)', border: '1px solid rgba(0,33,71,0.1)', borderRadius: 'var(--radius-xl)' }}>
                     <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                        <div style={{ display: 'inline-flex', padding: '1rem', background: 'rgba(139,30,30,0.05)', borderRadius: '50%', color: '#8B1E1E', marginBottom: '1rem' }}>
+                        <div style={{ display: 'inline-flex', padding: '1rem', background: 'rgba(0,33,71,0.05)', borderRadius: '50%', color: '#002147', marginBottom: '1rem' }}>
                             <ShieldAlert size={32} />
                         </div>
                         <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#303657' }}>Administrative Sign In</h2>

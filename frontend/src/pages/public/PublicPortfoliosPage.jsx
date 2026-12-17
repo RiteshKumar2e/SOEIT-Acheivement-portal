@@ -196,8 +196,17 @@ const PublicPortfoliosPage = () => {
                 ) : students.length === 0 ? (
                     <div className="empty-state">
                         <BookOpen size={48} />
-                        <h3>No Students Found</h3>
-                        <p>Try adjusting your search or department filter.</p>
+                        {debouncedSearch || department !== 'All' ? (
+                            <>
+                                <h3>No matching portfolios</h3>
+                                <p>Try a different name or department.</p>
+                            </>
+                        ) : (
+                            <>
+                                <h3>No public portfolios yet</h3>
+                                <p>Students choose whether to show their portfolio here. They can turn it on from their profile page.</p>
+                            </>
+                        )}
                     </div>
                 ) : (
                     <>

@@ -223,3 +223,19 @@
         padding: 2rem 1rem !important;
     }
 }
+.portfolio-optin-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #e8d28a;
+    border-left: 4px solid #b38b1a;
+    border-radius: 10px;
+    background: #fffaf0;
+    color: #4a3b0f;
+    font-size: 0.9rem;
+}
+.portfolio-optin-banner > div { flex: 1; min-width: 220px; }
+.portfolio-optin-banner svg { color: #b38b1a; flex-shrink: 0; }

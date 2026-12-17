@@ -272,7 +272,9 @@ const initSchema = async (client) => {
     `ALTER TABLE users ADD COLUMN skills TEXT`,
     `ALTER TABLE users ADD COLUMN push_token TEXT`,
     // Public portfolio is opt-in: existing and new students start private.
-    `ALTER TABLE users ADD COLUMN profile_public INTEGER DEFAULT 0`
+    `ALTER TABLE users ADD COLUMN profile_public INTEGER DEFAULT 0`,
+    // One batch format everywhere: "2022-2026" becomes "2022-26" (safe to re-run).
+    `UPDATE users SET batch = substr(batch, 1, 5) || substr(batch, 8, 2) WHERE batch GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]'`
   ];
 
   for (const query of migrations) {

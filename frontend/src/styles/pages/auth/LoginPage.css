@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     padding: 1.5rem;
-    background: radial-gradient(circle at top left, rgba(139, 30, 30, 0.05) 0%, transparent 40%),
+    background: radial-gradient(circle at top left, rgba(0, 33, 71, 0.05) 0%, transparent 40%),
         radial-gradient(circle at bottom right, rgba(48, 54, 87, 0.05) 0%, transparent 40%),
         #ffffff;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -59,7 +59,7 @@
 .auth-divider {
     height: 60px;
     width: 2px;
-    background: #8B1E1E;
+    background: #002147;
 }
 
 .auth-title-column {
@@ -74,7 +74,7 @@
 }
 
 .auth-name-primary {
-    color: #8B1E1E;
+    color: #002147;
 }
 
 .auth-name-secondary {
@@ -89,7 +89,7 @@
 }
 
 .auth-naac-badge {
-    background: #8B1E1E;
+    background: #002147;
     color: #fff;
     font-size: 0.7rem;
     font-weight: 800;
@@ -218,14 +218,14 @@
 }
 
 .login-link {
-    color: #8B1E1E !important;
+    color: #002147 !important;
     font-weight: 800 !important;
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
 .login-link:hover {
-    color: #a52a2a !important;
+    color: #003366 !important;
     text-decoration: underline;
 }
 
