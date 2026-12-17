@@ -8,9 +8,13 @@ const PublicNavbar = () => {
     const [menuOpen, setMenuOpen] = useState(false);
 
     useEffect(() => {
-        const handler = () => setScrolled(window.scrollY > 20);
-        window.addEventListener('scroll', handler, { passive: true });
-        return () => window.removeEventListener('scroll', handler);
+        // Capture phase also catches scrolling on body or an inner scroll container.
+        const handler = () => {
+            const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop;
+            setScrolled(y > 20);
+        };
+        document.addEventListener('scroll', handler, { passive: true, capture: true });
+        return () => document.removeEventListener('scroll', handler, { capture: true });
     }, []);
 
     useEffect(() => {

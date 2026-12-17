@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { achievementAPI } from '../../services/api';
 import { GraduationCap, Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 import '../../styles/layout/Footer.css';
 
@@ -13,12 +15,28 @@ const Footer = () => {
         { path: '/contact', label: 'Contact' },
     ];
 
+    // Hide the directory link until at least one student has made their portfolio public.
+    const [hasPublicPortfolios, setHasPublicPortfolios] = useState(
+        () => sessionStorage.getItem('has_public_portfolios') === '1'
+    );
+    useEffect(() => {
+        let cancelled = false;
+        achievementAPI.getPublicStudents()
+            .then(res => {
+                const yes = (res.data?.data || []).length > 0;
+                sessionStorage.setItem('has_public_portfolios', yes ? '1' : '0');
+                if (!cancelled) setHasPublicPortfolios(yes);
+            })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, []);
+
     const platformLinks = [
         { path: '/register', label: 'Student Registration' },
         { path: '/login', label: 'Portal Login' },
         { path: '/admin-login', label: 'Admin Login' },
         { path: '/features', label: 'Achievement Categories' },
-        { path: '/public-portfolio', label: 'Public Portfolios' },
+        ...(hasPublicPortfolios ? [{ path: '/public-portfolio', label: 'Public Portfolios' }] : []),
 
     ];
 

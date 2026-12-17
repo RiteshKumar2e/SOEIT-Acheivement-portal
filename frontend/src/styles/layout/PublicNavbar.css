@@ -212,3 +212,6 @@
     .nav-item { font-size: 0.78rem; }
     .nav-cta-group .btn { padding: 0.5rem 1.1rem; font-size: 0.85rem; }
 }
+
+/* Solid header at all times; a scrolled page never shows through it */
+.navbar { background: #fffdf6; }

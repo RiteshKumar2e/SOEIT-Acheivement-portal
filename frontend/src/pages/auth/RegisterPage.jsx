@@ -71,7 +71,7 @@ const batchOptions = (dept) => {
     const years = COURSE_YEARS[groupOf(dept)] || 4;
     const now = new Date().getFullYear();
     const list = [];
-    for (let start = now + 1; start >= now - 6; start--) {
+    for (let start = now; start >= now - 6; start--) {
         list.push(`${start}-${String(start + years).slice(-2)}`);
     }
     return list;

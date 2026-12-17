@@ -2157,3 +2157,56 @@
 .hero-stat-note strong {
     color: var(--text-primary);
 }
+
+/* ---- Review fixes ---- */
+/* Hero photo: never wider than its column; trim empty space below the hero */
+.hero-main-img-slider {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    aspect-ratio: 6 / 5;
+}
+@media (min-width: 1025px) {
+    .hero-section { padding-bottom: 3.5rem; }
+    .hero-container { min-height: 0; }
+    .hero-collage { min-height: 0; }
+}
+
+/* Badge heading uses the site font like every other heading */
+.achievement-highlight-title {
+    font-family: inherit;
+    letter-spacing: -0.02em;
+}
+
+/* Badges wrap instead of scrolling sideways */
+.achievement-badges-carousel {
+    flex-wrap: wrap;
+    overflow: visible;
+    scroll-snap-type: none;
+    padding-top: 2.5rem;
+}
+.achievement-badge-item { margin-top: 0; }
+.achievement-badge-image {
+    width: clamp(110px, 13vw, 170px);
+    height: auto;
+    aspect-ratio: 9 / 11;
+}
+
+/* Help card: guide + contact support side by side */
+.cta-support-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+.btn-outline-light {
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+}
+.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-color: #fff;
+}
