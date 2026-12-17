@@ -38,7 +38,7 @@ const Support = () => {
                             <p style={{ color: 'var(--gray-500)', marginBottom: '2rem', flexGrow: 1 }}>
                                 Issues with login, achievement uploads, or portal errors? Contact our IT support team directly.
                             </p>
-                            <a href="mailto:it.support@SOEIT.com" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
+                            <a href="mailto:soeit@arkajainuniversity.ac.in?subject=SOEIT%20Portal%20support" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
                                 Email Support <ArrowRight size={16} />
                             </a>
                         </div>
@@ -52,9 +52,9 @@ const Support = () => {
                             <p style={{ color: 'var(--gray-500)', marginBottom: '2rem', flexGrow: 1 }}>
                                 Questions about achievement categories or verification criteria? Reach out to your Faculty Coordinator.
                             </p>
-                            <button className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem'}}>
-                                View Coordinators <ExternalLink size={16} />
-                            </button>
+                            <Link to="/contact" className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem'}}>
+                                Contact the SOEIT Office <ArrowRight size={16} />
+                            </Link>
                         </div>
 
                         {/* Documentation */}

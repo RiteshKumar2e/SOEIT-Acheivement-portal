@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import PublicNavbar from '../../components/common/PublicNavbar';
 import Footer from '../../components/common/Footer';
 import { hackathonAPI } from '../../services/api';
-import ScrollToTopButton from '../../components/common/ScrollToTopButton';
 import {
     Trophy, Shield, BarChart3, CircleCheck,
     Users, Star, ArrowRight, ArrowLeft, Zap, Globe, Award, BookOpen, Clock, GraduationCap, FileCheck, Briefcase, ChevronDown,
@@ -12,12 +11,12 @@ import {
 } from 'lucide-react';
 
 const quickLinks = [
-    { title: 'Hackathons', icon: Trophy, color: '#003366' },
-    { title: 'Coding', icon: Terminal, color: '#003366' },
-    { title: 'Internships', icon: Briefcase, color: '#003366' },
-    { title: 'Mentorship', icon: Users, color: '#003366' },
-    { title: 'Courses', icon: BookOpen, color: '#003366' },
-    { title: 'Practice', icon: Code, color: '#003366' },
+    { title: 'Hackathons', icon: Trophy, color: '#003366', to: '/hackathons' },
+    { title: 'Coding', icon: Terminal, color: '#003366', to: '/projects' },
+    { title: 'Internships', icon: Briefcase, color: '#003366', to: '/internships' },
+    { title: 'Mentorship', icon: Users, color: '#003366', to: '/contact' },
+    { title: 'Courses', icon: BookOpen, color: '#003366', to: '/courses' },
+    { title: 'Practice', icon: Code, color: '#003366', to: '/achievements/upload' },
 ];
 
 
@@ -212,7 +211,7 @@ const LandingPage = () => {
                             const isUrlIcon = typeof link.icon === 'string';
                             const Icon = !isUrlIcon ? link.icon : null;
                             return (
-                                <div key={idx} className="quick-card">
+                                <Link key={idx} to={link.to} className="quick-card">
                                     <div className="quick-icon" style={{ background: `${link.color}12`, color: link.color }}>
                                         {isUrlIcon ? (
                                             <img
@@ -225,7 +224,7 @@ const LandingPage = () => {
                                         )}
                                     </div>
                                     <span className="quick-label">{link.title}</span>
-                                </div>
+                                </Link>
                             );
                         })}
                     </div>
@@ -573,7 +572,6 @@ const LandingPage = () => {
                 </div>
             </section>
             <Footer />
-            <ScrollToTopButton />
         </div>
     );
 };

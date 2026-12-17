@@ -2210,3 +2210,14 @@
     color: #fff;
     border-color: #fff;
 }
+
+/* Round 4: bigger, readable badges; tighter hero; tiles are real links */
+.achievement-badge-image {
+    width: clamp(150px, 17vw, 210px);
+}
+@media (min-width: 1025px) {
+    .hero-section { padding-top: 96px; padding-bottom: 1.5rem; }
+    .hero-container { gap: 3rem; }
+}
+a.quick-card { text-decoration: none; color: inherit; }
+a.quick-card:focus-visible { outline: 3px solid #b38b1a; outline-offset: 2px; }

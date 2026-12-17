@@ -7,7 +7,7 @@ const features = [
     { icon: Shield, color: '#003366', title: 'Transparent Verification', points: ['Faculty review queue', 'Approve or reject with remarks', 'Full audit trail', 'Real-time status updates for students'] },
     { icon: BarChart3, color: '#003366', title: 'Analytics Dashboard', points: ['Department-wise statistics', 'Category trend charts', 'Monthly submission trends', 'Top performers leaderboard'] },
     { icon: Globe, color: '#003366', title: 'Digital Portfolio', points: ['Publicly shareable link', 'Category-based filtering', 'Verified achievements badge', 'Social links integration'] },
-    { icon: Award, color: '#003366', title: 'Points & Recognition', points: ['Tiered points system (10–100)', 'Level-based rewards', 'Performance comparison', 'Department ranking'] },
+    { icon: Award, color: '#003366', title: 'Points & Recognition', points: ['Points per activity under the AJU activity-points scheme (5 to 80, plus prize bonuses)', '100 points needed to qualify, at least 40 in years 1–2', 'Performance comparison', 'Department ranking'] },
     { icon: TrendingUp, color: '#003366', title: 'Performance Tracking', points: ['Semester-wise tracking', 'Progress over time', 'Category breakdown', 'Peer benchmarking'] },
     { icon: Search, color: '#003366', title: 'Smart Filtering', points: ['Multi-parameter search', 'Status-based filtering', 'Category & level filters', 'Paginated results'] },
     { icon: Zap, color: '#003366', title: 'Fast & Secure', points: ['Secure sign-in with email verification', 'Separate student, faculty and admin access', 'Faculty accounts approved by admin', 'You control who sees your portfolio'] },
