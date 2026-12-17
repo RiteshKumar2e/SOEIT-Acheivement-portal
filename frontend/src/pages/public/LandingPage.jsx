@@ -7,8 +7,12 @@ import { hackathonAPI } from '../../services/api';
 import {
     Trophy, Shield, BarChart3, CircleCheck,
     Users, Star, ArrowRight, ArrowLeft, Zap, Globe, Award, BookOpen, Clock, GraduationCap, FileCheck, Briefcase, ChevronDown,
-    Github, Linkedin, Code, Library, Terminal, CircleHelp, MessageSquare, Plus, Lock
+    Github, Linkedin, Code, Library, Terminal, CircleHelp, MessageSquare, Plus, Lock,
+    Smartphone, Download, MonitorSmartphone, Bell
 } from 'lucide-react';
+
+// Stable link: always serves the APK attached to the newest GitHub release.
+const ANDROID_APK_URL = 'https://github.com/RiteshKumar2e/SOEIT-Acheivement-portal/releases/latest/download/SOEIT-Portal.apk';
 
 const quickLinks = [
     { title: 'Hackathons', icon: Trophy, color: '#003366', to: '/hackathons' },
@@ -507,6 +511,66 @@ const LandingPage = () => {
                                     />
                                 </div>
                             ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Mobile App */}
+            <section className="app-download-section" id="get-app">
+                <div className="container">
+                    <div className="app-download-card">
+                        <div className="app-download-copy">
+                            <div className="app-download-badge">
+                                <Smartphone size={15} /> SOEIT Portal App
+                            </div>
+                            <h2 className="app-download-title">
+                                Your achievements, <span>in your pocket.</span>
+                            </h2>
+                            <p className="app-download-desc">
+                                Upload certificates from your phone, track verification and activity points, and get notified the moment faculty review your work. Same account, same data as the website.
+                            </p>
+                            <ul className="app-download-points">
+                                <li><CircleCheck size={18} /> Native Android app, fast and lightweight</li>
+                                <li><Bell size={18} /> Notices, events and verification updates</li>
+                                <li><MonitorSmartphone size={18} /> Also installs on laptops and iPhone as a web app</li>
+                            </ul>
+                            <div className="app-download-actions">
+                                <a href={ANDROID_APK_URL} className="app-btn app-btn-primary" rel="noopener">
+                                    <Download size={20} />
+                                    <span>
+                                        <small>Download for</small>
+                                        Android (APK)
+                                    </span>
+                                </a>
+                                <button
+                                    type="button"
+                                    className="app-btn app-btn-ghost"
+                                    onClick={() => window.dispatchEvent(new Event('soeit-install-request'))}
+                                >
+                                    <MonitorSmartphone size={20} />
+                                    <span>
+                                        <small>Phone or laptop</small>
+                                        Install Web App
+                                    </span>
+                                </button>
+                            </div>
+                            <p className="app-download-note">
+                                Android 8.0 or newer. If your phone asks, allow &ldquo;Install unknown apps&rdquo; for your browser.
+                            </p>
+                        </div>
+                        <div className="app-download-visual" aria-hidden="true">
+                            <div className="app-phone">
+                                <div className="app-phone-notch" />
+                                <div className="app-phone-screen">
+                                    <img src="/icon-192.png" alt="" className="app-phone-icon" />
+                                    <strong>SOEIT Portal</strong>
+                                    <span>Arka Jain University</span>
+                                    <div className="app-phone-stat"><Trophy size={16} /> 120 activity points</div>
+                                    <div className="app-phone-stat"><CircleCheck size={16} /> 8 verified achievements</div>
+                                    <div className="app-phone-stat"><Award size={16} /> Silver tier</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
