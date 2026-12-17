@@ -2221,3 +2221,25 @@
 }
 a.quick-card { text-decoration: none; color: inherit; }
 a.quick-card:focus-visible { outline: 3px solid #b38b1a; outline-offset: 2px; }
+
+/* Badges: one even row on desktop, each badge as large as the row allows */
+@media (min-width: 769px) {
+    .achievement-badges-carousel {
+        flex-wrap: nowrap;
+        gap: clamp(0.75rem, 2vw, 2rem);
+    }
+    .achievement-badge-item {
+        flex: 1 1 0;
+        max-width: 230px;
+    }
+    .achievement-badge-image {
+        width: 100%;
+        height: auto;
+    }
+}
+@media (min-width: 769px) {
+    /* The badge artwork has wide transparent margins; enlarge it so the text on it is readable */
+    .achievement-badge-image { transform: scale(1.4); }
+    .achievement-badge-item:hover .achievement-badge-image { transform: scale(1.48); }
+    .achievement-badges-carousel { padding: 4rem 0 3rem; }
+}
