@@ -28,7 +28,7 @@ const Support = () => {
                         </p>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', marginBottom: '4rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', marginBottom: '4rem' }}>
                         {/* Technical Support */}
                         <div className="card shadow-md h-full" style={{ padding: '2.5rem', borderRadius: '1.25rem', background: 'white', display: 'flex', flexDirection: 'column' }}>
                             <div style={{ width: 56, height: 56, background: 'var(--brand-50)', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>

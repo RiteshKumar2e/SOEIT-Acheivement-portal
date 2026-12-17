@@ -28,6 +28,14 @@ const LoginPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from?.pathname || null;
+    const SIGN_IN_REASONS = {
+        '/hackathons': 'view hackathons',
+        '/projects': 'add your coding projects',
+        '/internships': 'view internships',
+        '/courses': 'view your courses',
+        '/achievements/upload': 'upload a practice certificate',
+    };
+    const signInReason = from && (SIGN_IN_REASONS[from] || 'continue');
 
     const [form, setForm] = useState({ email: '', password: '', captchaInput: '' });
     const [captcha, setCaptcha] = useState('');
@@ -96,6 +104,11 @@ const LoginPage = () => {
                 <UniversityHeader />
 
                 <div className="login-card">
+                    {signInReason && (
+                        <div className="login-reason" role="status">
+                            <Lock size={14} aria-hidden="true" /> Sign in to {signInReason}. New here? <Link to="/register">Create an account</Link>.
+                        </div>
+                    )}
                     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
                         <div className="form-group" style={{ marginBottom: 0 }}>

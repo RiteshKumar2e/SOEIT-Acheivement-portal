@@ -2243,3 +2243,19 @@ a.quick-card:focus-visible { outline: 3px solid #b38b1a; outline-offset: 2px; }
     .achievement-badge-item:hover .achievement-badge-image { transform: scale(1.48); }
     .achievement-badges-carousel { padding: 4rem 0 3rem; }
 }
+
+.quick-lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #7a5c00;
+    opacity: 0.85;
+}
+/* Close the gap between the hero and the category tiles */
+@media (min-width: 1025px) {
+    .hero-section { padding-top: 88px; padding-bottom: 0.5rem; }
+    .hero-container { padding-bottom: 0; }
+    .hero-img-indicators { bottom: 18px; }
+}

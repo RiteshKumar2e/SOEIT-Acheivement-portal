@@ -6,14 +6,13 @@ import { Link } from 'react-router-dom';
 const ContactPage = () => {
     const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
     const [submitted, setSubmitted] = useState(false);
-    const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
-        await new Promise(r => setTimeout(r, 1500));
+        // There is no mail server behind this form: open the visitor's email app with the message filled in.
+        const body = `${form.message}\n\n— ${form.name}${form.email ? ` (${form.email})` : ''}`;
+        window.location.href = `mailto:soeit@arkajainuniversity.ac.in?subject=${encodeURIComponent(form.subject || 'SOEIT Portal enquiry')}&body=${encodeURIComponent(body)}`;
         setSubmitted(true);
-        setLoading(false);
     };
 
     return (
@@ -32,24 +31,26 @@ const ContactPage = () => {
                         <div>
                             <h3 style={{ marginBottom: '1.5rem' }}>Contact Information</h3>
                             {[
-                                { icon: Mail, label: 'Email', value: 'soeit@arkajainuniversity.ac.in', color: '#003366' },
-                                { icon: Phone, label: 'Phone (AJU helpline)', value: '+91 73710 37371', color: '#003366' },
+                                { icon: Mail, label: 'Email', value: 'soeit@arkajainuniversity.ac.in', href: 'mailto:soeit@arkajainuniversity.ac.in', color: '#003366' },
+                                { icon: Phone, label: 'Phone (AJU helpline)', value: '+91 73710 37371', href: 'tel:+917371037371', color: '#003366' },
                                 { icon: MapPin, label: 'Address', value: 'Arka Jain University, Gamharia, Jamshedpur, Jharkhand 832108', color: '#003366' },
-                            ].map(({ icon: Icon, label, value, color }) => (
+                            ].map(({ icon: Icon, label, value, href, color }) => (
                                 <div key={label} className="card card-body" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
                                     <div style={{ width: 44, height: 44, background: color + '20', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                         <Icon size={20} color={color} />
                                     </div>
                                     <div>
                                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, marginBottom: '0.25rem' }}>{label}</div>
-                                        <div style={{ color: 'var(--text-primary)', fontSize: '0.9rem' }}>{value}</div>
+                                        <div style={{ color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                                            {href ? <a href={href} style={{ color: '#003366', fontWeight: 600 }}>{value}</a> : value}
+                                        </div>
                                     </div>
                                 </div>
                             ))}
 
                             <div className="card card-body" style={{ marginTop: '1.5rem', background: 'var(--bg-secondary)' }}>
-                                <h4 style={{ marginBottom: '0.5rem' }}>Support Hours</h4>
-                                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7 }}>Monday – Friday: 9:00 AM – 5:00 PM<br />Saturday: 10:00 AM – 2:00 PM<br />Sunday: Closed</p>
+                                <h4 style={{ marginBottom: '0.5rem' }}>When to expect a reply</h4>
+                                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7 }}>Emails are answered by the SOEIT office on university working days. For urgent matters, call the AJU helpline.</p>
                             </div>
                         </div>
 
@@ -60,8 +61,8 @@ const ContactPage = () => {
                                     <div style={{ width: 64, height: 64, background: 'rgba(34,197,94,0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
                                         <CheckCircle size={32} color="var(--success-500)" />
                                     </div>
-                                    <h3 style={{ marginBottom: '0.75rem', color: 'var(--success-500)' }}>Message Sent!</h3>
-                                    <p style={{ color: 'var(--text-secondary)' }}>Thank you for reaching out. We'll get back to you within 24 hours.</p>
+                                    <h3 style={{ marginBottom: '0.75rem', color: 'var(--success-500)' }}>Your email app should now be open</h3>
+                                    <p style={{ color: 'var(--text-secondary)' }}>Your message is ready to send to soeit@arkajainuniversity.ac.in. Press Send in your email app. If nothing opened, email that address directly.</p>
                                     <button className="btn btn-primary" style={{ marginTop: '1.5rem' }} onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', message: '' }); }}>
                                         Send Another
                                     </button>
@@ -87,8 +88,8 @@ const ContactPage = () => {
                                         <label className="form-label required">Message</label>
                                         <textarea className="form-control" rows={5} placeholder="Describe your query in detail..." value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} required />
                                     </div>
-                                    <button type="submit" className="btn btn-primary w-full" disabled={loading} style={{ marginTop: '0.5rem' }}>
-                                        {loading ? <><div className="spinner spinner-sm" style={{ borderColor: 'rgba(255,255,255,0.3)', borderTopColor: '#fff' }} /> Sending...</> : <><Send size={16} /> Send Message</>}
+                                    <button type="submit" className="btn btn-primary w-full" style={{ marginTop: '0.5rem' }}>
+                                        <Send size={16} /> Write Email
                                     </button>
                                 </form>
                             )}

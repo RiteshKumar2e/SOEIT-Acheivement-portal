@@ -7,14 +7,14 @@ import { hackathonAPI } from '../../services/api';
 import {
     Trophy, Shield, BarChart3, CircleCheck,
     Users, Star, ArrowRight, ArrowLeft, Zap, Globe, Award, BookOpen, Clock, GraduationCap, FileCheck, Briefcase, ChevronDown,
-    Github, Linkedin, Code, Library, Terminal, CircleHelp, MessageSquare, Plus
+    Github, Linkedin, Code, Library, Terminal, CircleHelp, MessageSquare, Plus, Lock
 } from 'lucide-react';
 
 const quickLinks = [
     { title: 'Hackathons', icon: Trophy, color: '#003366', to: '/hackathons' },
     { title: 'Coding', icon: Terminal, color: '#003366', to: '/projects' },
     { title: 'Internships', icon: Briefcase, color: '#003366', to: '/internships' },
-    { title: 'Mentorship', icon: Users, color: '#003366', to: '/contact' },
+    { title: 'Ask for a Mentor', icon: Users, color: '#003366', to: '/contact', open: true },
     { title: 'Courses', icon: BookOpen, color: '#003366', to: '/courses' },
     { title: 'Practice', icon: Code, color: '#003366', to: '/achievements/upload' },
 ];
@@ -224,6 +224,11 @@ const LandingPage = () => {
                                         )}
                                     </div>
                                     <span className="quick-label">{link.title}</span>
+                                    {!link.open && (
+                                        <span className="quick-lock" title="Sign in required">
+                                            <Lock size={11} aria-hidden="true" /> Sign in
+                                        </span>
+                                    )}
                                 </Link>
                             );
                         })}
