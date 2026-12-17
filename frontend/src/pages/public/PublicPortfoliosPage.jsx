@@ -70,7 +70,8 @@ const PublicPortfoliosPage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [students, setStudents] = useState([]);
-    const [loading, setLoading] = useState(true);
+    // Key of the last finished request; while it differs from the current filters we are loading.
+    const [loadedKey, setLoadedKey] = useState(null);
     const [search, setSearch] = useState('');
     const [department, setDepartment] = useState('All');
     const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -89,16 +90,20 @@ const PublicPortfoliosPage = () => {
         return () => clearTimeout(t);
     }, [search]);
 
+    const requestKey = `${department}|${debouncedSearch}`;
+    const loading = loadedKey !== requestKey;
+
     useEffect(() => {
-        setLoading(true);
+        let cancelled = false;
         const params = {};
         if (department !== 'All') params.department = department;
         if (debouncedSearch) params.search = debouncedSearch;
 
         achievementAPI.getPublicStudents(params)
-            .then(res => setStudents(res.data.data || []))
-            .catch(() => setStudents([]))
-            .finally(() => setLoading(false));
+            .then(res => { if (!cancelled) setStudents(res.data.data || []); })
+            .catch(() => { if (!cancelled) setStudents([]); })
+            .finally(() => { if (!cancelled) setLoadedKey(`${department}|${debouncedSearch}`); });
+        return () => { cancelled = true; };
     }, [department, debouncedSearch]);
 
     const totalAchievements = students.reduce((s, st) => s + (st.achievementCount || 0), 0);

@@ -37,7 +37,6 @@ const ProfilePage = () => {
             const existingBatch = user.batch || '';
             let parsedMonth = '';
             let parsedYear = '';
-            const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
             const dashIdx = existingBatch.indexOf('-');
             if (dashIdx !== -1) {
                 parsedMonth = existingBatch.substring(0, dashIdx);

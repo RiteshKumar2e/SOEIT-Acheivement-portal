@@ -1,11 +1,9 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    const navigate = useNavigate();
     const [user, setUser] = useState(() => {
         const saved = sessionStorage.getItem('soeit_user');
         try {
@@ -98,6 +96,8 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
+// The hook lives next to its provider on purpose; fast refresh still works for AuthProvider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     const ctx = useContext(AuthContext);
     if (!ctx) throw new Error('useAuth must be used within AuthProvider');

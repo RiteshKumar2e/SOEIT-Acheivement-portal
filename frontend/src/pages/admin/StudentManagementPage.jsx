@@ -113,7 +113,7 @@ const StudentManagementPage = () => {
                 doc.save(`SOEIT_Scholars_Registry_${date}.pdf`);
                 toast.success('PDF report generated');
             }
-        } catch (error) {
+        } catch {
             toast.error('Export failed');
         }
     };

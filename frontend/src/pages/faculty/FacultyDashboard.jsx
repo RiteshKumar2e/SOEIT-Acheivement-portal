@@ -143,7 +143,7 @@ const FacultyDashboard = () => {
             const date = new Date().toLocaleDateString().replace(/\//g, '-');
             XLSX.writeFile(wb, `Student_Achievement_Report_${date}.xlsx`);
             toast.success('Excel exported successfully');
-        } catch (error) {
+        } catch {
             toast.error('Failed to export Excel');
         }
     };

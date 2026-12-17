@@ -23,7 +23,7 @@ const PublicPortfolioPage = () => {
     const [error, setError] = useState(null);
     const [selectedCat, setSelectedCat] = useState('');
     const [resumeMenuOpen, setResumeMenuOpen] = useState(false);
-    const [badges, setBadges] = useState([]);
+    const [, setBadges] = useState([]);
 
     useEffect(() => {
         if (!userId || userId === 'undefined') {
@@ -284,7 +284,6 @@ const PublicPortfolioPage = () => {
                             { label: 'Hackathons Explored', value: stats.hackathonsExplored || 0, icon: Terminal, color: '#003366' },
                             { label: 'Courses Enrolled', value: stats.courses || 0, icon: Award, color: '#003366' },
                             { label: 'Completed', value: stats.completedCourses || 0, icon: CheckCircle, color: '#003366' },
-                            // eslint-disable-next-line no-unused-vars
                         ].map(({ label, value, icon: IconComponent, color }) => (
                             <div key={label}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.375rem' }}>

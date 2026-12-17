@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { GraduationCap, Menu, X, ArrowRight } from 'lucide-react';
 import '../../styles/layout/PublicNavbar.css';
 
 const PublicNavbar = () => {
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
-    const navigate = useNavigate();
 
     useEffect(() => {
         const handler = () => setScrolled(window.scrollY > 20);

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, Menu, Search, GraduationCap, X, Check, Info, Calendar, Trophy, ChevronDown, LogOut, User, Star } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useNavigate, NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { notificationAPI } from '../../services/api';
 import { studentLinks, adminLinks } from '../../constants/navigation';
 
@@ -181,9 +181,8 @@ const NavDropdown = ({ category }) => {
     );
 };
 
-const Topbar = ({ onMenuClick, title }) => {
+const Topbar = ({ onMenuClick }) => {
     const { user, isStudent, logout } = useAuth();
-    const navigate = useNavigate();
     const [notifications, setNotifications] = useState([]);
     const [showNotifications, setShowNotifications] = useState(false);
     const [showUserMenu, setShowUserMenu] = useState(false);
@@ -223,14 +222,11 @@ const Topbar = ({ onMenuClick, title }) => {
 
     const getInitials = (name) => name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'U';
 
-    const fetchNotifications = async () => {
-        try {
-            const res = await notificationAPI.getAll();
-            setNotifications(res.data.data);
-        } catch (err) {
-            console.error('Failed to fetch notifications:', err);
-        }
-    };
+    // State is only set in the promise callback, never synchronously inside the effect.
+    const fetchNotifications = () =>
+        notificationAPI.getAll()
+            .then((res) => setNotifications(res.data.data))
+            .catch((err) => console.error('Failed to fetch notifications:', err));
 
     useEffect(() => {
         if (user) {

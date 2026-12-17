@@ -307,7 +307,7 @@ const StudentInternshipsPage = () => {
                                 {/* Narrative / Description */}
                                 {selectedInternship.description && (
                                     <div style={{ marginBottom: '2rem' }}>
-                                        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 900, color: 'var(--brand-700)', textTransform: 'uppercase', marginBottom: '1rem', letterSpacing: '0.02em', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                        <label style={{ fontSize: '0.75rem', fontWeight: 900, color: 'var(--brand-700)', textTransform: 'uppercase', marginBottom: '1rem', letterSpacing: '0.02em', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                             <Activity size={16} /> Work Execution Narrative
                                         </label>
                                         <div style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.8, background: '#fff', padding: '1.75rem', borderRadius: '20px', fontWeight: 600, border: '1px solid var(--border-primary)', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)' }}>

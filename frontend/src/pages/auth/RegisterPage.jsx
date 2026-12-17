@@ -229,7 +229,7 @@ const RegisterPage = () => {
         if (!validate()) return;
         setLoading(true);
         try {
-            const { confirmPassword, ...data } = form;
+            const { confirmPassword: _confirmPassword, ...data } = form; // not sent to the API
             await register(data);
             toast.success('OTP sent to your email!');
             setShowOTPModal(true);

@@ -32,7 +32,7 @@ const HackathonMonitoringPage = () => {
             if (res.data.success) {
                 setActivities(res.data.data);
             }
-        } catch (error) {
+        } catch {
             toast.error('Failed to load activity logs');
         } finally {
             setLoading(false);
@@ -46,7 +46,7 @@ const HackathonMonitoringPage = () => {
             if (res.data.success) {
                 setLiveChallenges(res.data.data);
             }
-        } catch (error) {
+        } catch {
             toast.error('Failed to load active challenges');
         } finally {
             setLoading(false);
@@ -63,7 +63,7 @@ const HackathonMonitoringPage = () => {
                 setNewHack({ title: '', type: '', link: '', prize: '', deadline_date: '', badge: '', students_count: '0' });
                 fetchLiveChallenges();
             }
-        } catch (error) {
+        } catch {
             toast.error('Publication protocol failed');
         }
     };
@@ -74,7 +74,7 @@ const HackathonMonitoringPage = () => {
             await hackathonAPI.delete(id);
             toast.success('Challenge removed');
             fetchLiveChallenges();
-        } catch (error) {
+        } catch {
             toast.error('Deletion protocol failed');
         }
     };
@@ -113,7 +113,7 @@ const HackathonMonitoringPage = () => {
             await hackathonAPI.deleteActivity(id);
             toast.success('Activity log deleted');
             fetchActivities();
-        } catch (error) {
+        } catch {
             toast.error('Deletion protocol failed');
         }
     };
@@ -195,7 +195,7 @@ const HackathonMonitoringPage = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {activities.map((log, idx) => (
+                                    {activities.map((log) => (
                                         <tr key={log.id}>
                                             <td>
                                                 <div className="hm-student-name">{log.student_name}</div>

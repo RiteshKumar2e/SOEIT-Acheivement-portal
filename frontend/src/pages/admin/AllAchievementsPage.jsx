@@ -111,7 +111,7 @@ const AllAchievementsPage = () => {
                 doc.save(`SOEIT_Achievements_List_${date}.pdf`);
                 toast.success('PDF report generated');
             }
-        } catch (error) {
+        } catch {
             toast.error('Failed to export records');
         }
     };

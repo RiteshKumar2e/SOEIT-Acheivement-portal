@@ -73,7 +73,7 @@ const FacultyManagementPage = () => {
                 doc.save(`SOEIT_Institutional_Faculty_Roster_${date}.pdf`);
                 toast.success('PDF report generated');
             }
-        } catch (error) {
+        } catch {
             toast.error('Export failed');
         }
     };

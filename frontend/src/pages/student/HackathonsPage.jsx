@@ -152,7 +152,7 @@ const HackathonsPage = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('All');
     const [dbHackathons, setDbHackathons] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
 
     const fetchHackathons = async () => {
         try {
@@ -161,7 +161,7 @@ const HackathonsPage = () => {
             if (res.data.success) {
                 setDbHackathons(res.data.data);
             }
-        } catch (error) {
+        } catch {
             console.error('Failed to load hackathons');
         } finally {
             setLoading(false);

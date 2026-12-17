@@ -120,7 +120,7 @@ const MyAchievementsPage = () => {
                     const baseName = file.name.substring(0, file.name.lastIndexOf('.'));
                     const finalName = `${baseName}_${index}.${extension}`;
                     zip.file(finalName, blob);
-                } catch (err) {
+                } catch {
                     missingFilesCount++;
                 }
             });

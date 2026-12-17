@@ -7,12 +7,6 @@ const Footer = () => {
     const currentYear = new Date().getFullYear();
     const [showAppModal, setShowAppModal] = useState(false);
 
-    const socialLinks = [
-        { icon: Linkedin, href: '#' },
-        { icon: Github, href: '#' },
-        { icon: Twitter, href: '#' },
-    ];
-
     const quickLinks = [
         { path: '/', label: 'Home' },
         { path: '/about', label: 'About Us' },

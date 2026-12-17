@@ -29,7 +29,7 @@ const EventsPage = () => {
         try {
             const { data } = await eventAPI.getAll({ category: selectedCategory });
             setEvents(data.data);
-        } catch (error) {
+        } catch {
             toast.error('Failed to load events');
         } finally {
             setLoading(false);
@@ -88,7 +88,7 @@ const EventsPage = () => {
             await eventAPI.delete(id);
             toast.success('Event deleted');
             loadEvents();
-        } catch (error) {
+        } catch {
             toast.error('Failed to delete event');
         }
     };

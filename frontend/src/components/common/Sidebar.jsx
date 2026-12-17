@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { studentLinks, adminLinks } from '../../constants/navigation';
 import {
@@ -9,7 +9,6 @@ import {
 
 const Sidebar = ({ mobileOpen, onClose }) => {
     const { user, logout, isStudent, _id } = useAuth();
-    const navigate = useNavigate();
     const categories = isStudent ? studentLinks : adminLinks;
 
     const filteredCategories = categories.map(category => ({

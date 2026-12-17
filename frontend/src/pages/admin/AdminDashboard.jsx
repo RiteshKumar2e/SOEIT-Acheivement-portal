@@ -17,7 +17,6 @@ import {
     Filler
 } from 'chart.js';
 import { Line, Bar, Pie } from 'react-chartjs-2';
-import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 
 ChartJS.register(
