@@ -496,6 +496,58 @@ h6 {
   font-size: 1rem;
 }
 
+.btn-xs {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.btn-md {
+  padding: 0.5rem 1.125rem;
+  font-size: 0.875rem;
+}
+
+/* Bordered button on light backgrounds */
+.btn-outline {
+  background-color: #ffffff;
+  color: var(--brand-600);
+  border: 1px solid var(--primary-300);
+}
+
+.btn-outline:hover {
+  background-color: var(--primary-100);
+  border-color: var(--brand-600);
+}
+
+/* White button for dark (navy) panels */
+.btn-light {
+  background-color: #ffffff;
+  color: var(--brand-600);
+  border: 1px solid #ffffff;
+}
+
+.btn-light:hover {
+  background-color: var(--primary-100);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Visible keyboard focus for every button and link styled as a button */
+.btn:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Former gradient text: solid brand colour everywhere */
+.text-gradient {
+  color: var(--brand-600);
+}
+
 /* ===================== FORMS ===================== */
 .form-group {
   margin-bottom: 1.5rem;

@@ -206,7 +206,7 @@ const PublicPortfolioPage = () => {
             </div>
 
             {/* Hero Banner */}
-            <div style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(99,102,241,0.12) 50%, rgba(16,185,129,0.08) 100%)', borderBottom: '1px solid var(--border-primary)', padding: '6rem 0 3rem' }}>
+            <div style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-primary)', padding: '6rem 0 3rem' }}>
                 <div className="container">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
                         {student.profileImage ? (
@@ -279,11 +279,11 @@ const PublicPortfolioPage = () => {
                 <div className="container">
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1.5rem', textAlign: 'center' }}>
                         {[
-                            { label: 'Achievements', value: stats.total, icon: Trophy, color: '#3b82f6' },
-                            { label: 'Total Points', value: stats.totalPoints, icon: Star, color: '#f59e0b' },
-                            { label: 'Hackathons Explored', value: stats.hackathonsExplored || 0, icon: Terminal, color: '#8b5cf6' },
-                            { label: 'Courses Enrolled', value: stats.courses || 0, icon: Award, color: '#06b6d4' },
-                            { label: 'Completed', value: stats.completedCourses || 0, icon: CheckCircle, color: '#10b981' },
+                            { label: 'Achievements', value: stats.total, icon: Trophy, color: '#003366' },
+                            { label: 'Total Points', value: stats.totalPoints, icon: Star, color: '#003366' },
+                            { label: 'Hackathons Explored', value: stats.hackathonsExplored || 0, icon: Terminal, color: '#003366' },
+                            { label: 'Courses Enrolled', value: stats.courses || 0, icon: Award, color: '#003366' },
+                            { label: 'Completed', value: stats.completedCourses || 0, icon: CheckCircle, color: '#003366' },
                             // eslint-disable-next-line no-unused-vars
                         ].map(({ label, value, icon: IconComponent, color }) => (
                             <div key={label}>

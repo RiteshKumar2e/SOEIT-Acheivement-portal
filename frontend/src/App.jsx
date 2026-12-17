@@ -158,7 +158,7 @@ function App() {
           {/* Catch All */}
           <Route path="*" element={
             <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-primary)', gap: '1rem' }}>
-              <div style={{ fontSize: '6rem', fontWeight: 900, fontFamily: 'Space Grotesk', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>404</div>
+              <div style={{ fontSize: '6rem', fontWeight: 900, fontFamily: 'Space Grotesk', color: 'var(--brand-600)' }}>404</div>
               <h2 style={{ color: 'var(--text-secondary)' }}>Page Not Found</h2>
               <p style={{ color: 'var(--text-muted)' }}>The page you're looking for doesn't exist.</p>
               <a href="/" className="btn btn-primary">Go Home</a>

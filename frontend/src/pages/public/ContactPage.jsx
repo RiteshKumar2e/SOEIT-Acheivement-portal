@@ -37,9 +37,9 @@ const ContactPage = () => {
                         <div>
                             <h3 style={{ marginBottom: '1.5rem' }}>Contact Information</h3>
                             {[
-                                { icon: Mail, label: 'Email', value: 'soeit@arkajainuniversity.ac.in', color: '#3b82f6' },
-                                { icon: Phone, label: 'Phone', value: '1800-1200-200', color: '#8b5cf6' },
-                                { icon: MapPin, label: 'Address', value: 'Arka Jain University, Gamharia, Jamshedpur, Jharkhand 832108', color: '#10b981' },
+                                { icon: Mail, label: 'Email', value: 'soeit@arkajainuniversity.ac.in', color: '#003366' },
+                                { icon: Phone, label: 'Phone', value: '1800-1200-200', color: '#003366' },
+                                { icon: MapPin, label: 'Address', value: 'Arka Jain University, Gamharia, Jamshedpur, Jharkhand 832108', color: '#003366' },
                             ].map(({ icon: Icon, label, value, color }) => (
                                 <div key={label} className="card card-body" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
                                     <div style={{ width: 44, height: 44, background: color + '20', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -52,7 +52,7 @@ const ContactPage = () => {
                                 </div>
                             ))}
 
-                            <div className="card card-body" style={{ marginTop: '1.5rem', background: 'linear-gradient(135deg, rgba(59,130,246,0.08), rgba(99,102,241,0.08))' }}>
+                            <div className="card card-body" style={{ marginTop: '1.5rem', background: 'var(--bg-secondary)' }}>
                                 <h4 style={{ marginBottom: '0.5rem' }}>Support Hours</h4>
                                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7 }}>Monday – Friday: 9:00 AM – 5:00 PM<br />Saturday: 10:00 AM – 2:00 PM<br />Sunday: Closed</p>
                             </div>

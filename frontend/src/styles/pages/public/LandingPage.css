@@ -51,14 +51,12 @@
     padding-bottom: 100px;
     position: relative;
     background: #fffdf9; /* Warm off-white background */
-    background-image: 
-        linear-gradient(135deg, #fffdf9 0%, #fffbf5 50%, #fff9f0 100%),
-        radial-gradient(circle at 10% 20%, rgba(255, 200, 100, 0.25) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(255, 180, 0, 0.1) 0%, transparent 40%);
+    border-bottom: 1px solid var(--border-primary);
     overflow: hidden;
 }
 
 .hero-mesh {
+    display: none; /* decorative dot mesh removed */
     position: absolute;
     inset: 0;
     background-image: radial-gradient(#e5c200 1px, transparent 1px);
@@ -69,6 +67,7 @@
 }
 
 .hero-glow {
+    display: none; /* decorative glow removed */
     position: absolute;
     top: 50%;
     left: 70%;
@@ -143,26 +142,18 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.65rem 1.75rem;
-    background: #fff4d6;
-    backdrop-filter: blur(12px);
-    border: 2px solid #f4c430;
+    background: #fdf3d3;
+    border: 1px solid #e6cf7d;
     border-radius: 100px;
     margin-bottom: 2rem;
-    box-shadow: 0 10px 30px -5px rgba(244, 196, 48, 0.15);
-    transition: all 0.3s ease;
-}
-
-.hero-badge:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 15px 35px -5px rgba(0, 33, 71, 0.12);
 }
 
 .hero-badge-text {
     font-size: 0.75rem;
-    font-weight: 800;
-    color: #c9a227; /* Warm gold text */
+    font-weight: 700;
+    color: #7a5c00; /* Dark gold: readable on the light badge */
     text-transform: uppercase;
-    letter-spacing: 0.2em; /* Expanded for premium feel */
+    letter-spacing: 0.08em;
 }
 
 .hero-title {
@@ -175,16 +166,9 @@
 }
 
 .text-brand-emphasized {
-    color: #e6c200;
-    background: linear-gradient(135deg, #ffeb99 0%, #ffd700 25%, #ffe680 50%, #ffd700 75%, #e6c200 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05));
+    color: #9c7a12; /* Solid academic gold, readable on the light hero */
     position: relative;
     display: inline-block;
-    animation: gold-shimmer 4s linear infinite;
 }
 
 @keyframes gold-shimmer {
@@ -248,8 +232,7 @@
     display: flex;
     gap: 0.6rem;
     z-index: 30;
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.85);
     padding: 8px 16px;
     border-radius: 30px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
@@ -427,10 +410,10 @@
 }
 
 .quick-card:hover {
-    background: #fffbf5;
-    border-color: #f4c430;
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(244, 196, 48, 0.2);
+    background: #ffffff;
+    border-color: #d9b84a;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
 }
 
 .quick-icon {
@@ -441,8 +424,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #c9a227;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    color: #003366;
     overflow: hidden; /* Ensure image icons stay within bounds */
 }
 
@@ -460,7 +442,7 @@
 
 /* --- Stats Marquee (Unstop/HackerRank Style) --- */
 .marquee-container {
-    background: linear-gradient(135deg, #f4c430 0%, #ffd966 50%, #f4b860 100%);
+    background: #f4c430;
     padding: 1rem 0;
     /* Reduced from 1.5rem */
     color: #3a3a3a;
@@ -578,7 +560,7 @@
 
 /* --- CTA Section --- */
 .cta-box {
-    background: linear-gradient(135deg, #f4c430 0%, #ffd966 50%, #f4b860 100%);
+    background: #f4c430;
     padding: 6rem 3rem;
     border-radius: var(--radius-2xl);
     color: #2a2a2a;
@@ -615,10 +597,7 @@
 
 /* --- Utility Classes --- */
 .text-gradient {
-    background: linear-gradient(135deg, var(--brand-600), #8b5cf6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--brand-600);
 }
 
 /* Base animations */
@@ -1077,13 +1056,14 @@
 
 /* --- Achievement Highlight Section --- */
 .achievement-highlight-section {
-    background: linear-gradient(135deg, #fffef5 0%, #fffdf9 100%);
-    border-top: 2px solid #f4d99e;
+    background: #fffdf9;
+    border-top: 1px solid var(--border-primary);
     position: relative;
     overflow: hidden;
 }
 
 .achievement-highlight-section::before {
+    display: none; /* decorative blurred glow removed */
     content: '';
     position: absolute;
     top: 0;
@@ -1323,11 +1303,11 @@
 }
 
 .cta-support-card {
-    background: linear-gradient(135deg, #0a1128 0%, #001a35 100%);
-    border-radius: 2.5rem;
+    background: #002147;
+    border-radius: 1rem;
     padding: 4rem; /* Balanced padding for split view */
     color: white;
-    box-shadow: 0 40px 100px -20px rgba(0, 10, 30, 0.6);
+    box-shadow: var(--shadow-lg);
     position: relative;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -1358,8 +1338,8 @@
 }
 
 .cta-education-theme {
-    background: linear-gradient(135deg, #0a1128 10%, #001a35 90%);
-    padding: 6rem 4rem !important;
+    background: #002147;
+    padding: 4rem !important;
     position: relative;
     overflow: hidden;
 }
@@ -1371,7 +1351,7 @@
     left: 0;
     width: 200%; /* Expansive pattern */
     height: 200%;
-    background-image: url('https://cdn-icons-png.flaticon.com/512/2941/2941658.png'); /* Diploma Icon Tile */
+    display: none; /* decorative icon pattern removed */
     background-size: 80px; /* Standardizing icon sizing for the tile */
     background-repeat: repeat;
     opacity: 0.03; /* Extremely subtle 'WhatsApp Doodle' feel */
@@ -1447,7 +1427,7 @@
     right: -10%;
     width: 450px;
     height: 450px;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+    display: none;
     border-radius: 50%;
 }
 
@@ -1457,7 +1437,7 @@
     left: -10%;
     width: 400px;
     height: 400px;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, transparent 70%);
+    display: none;
     border-radius: 50%;
 }
 
@@ -2139,13 +2119,14 @@
 .btn-gold {
     background: #f4c430 !important;
     color: #002147 !important;
-    font-weight: 800 !important;
-    box-shadow: 0 10px 20px -5px rgba(244, 196, 48, 0.4) !important;
+    font-weight: 700 !important;
+    border: 1px solid #e0b21f !important;
+    box-shadow: none !important;
 }
 
 .btn-gold:hover {
-    background: #e6b400 !important;
-    box-shadow: 0 15px 25px -5px rgba(244, 196, 48, 0.5) !important;
+    background: #e5b520 !important;
+    border-color: #c99c12 !important;
 }
 
 .badge-gold {
@@ -2156,12 +2137,12 @@
 }
 
 .btn-secondary-yellow {
-    border: 2px solid #f4c430 !important;
-    color: #b38b1a !important;
-    background: transparent !important;
+    border: 1px solid #002147 !important;
+    color: #002147 !important;
+    background: #ffffff !important;
+    font-weight: 700 !important;
 }
 
 .btn-secondary-yellow:hover {
-    background: #fff4d6 !important;
-    color: #002147 !important;
+    background: #f1f5f9 !important;
 }

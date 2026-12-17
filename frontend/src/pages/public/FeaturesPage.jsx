@@ -3,14 +3,14 @@ import { Upload, Shield, BarChart3, Globe, Award, TrendingUp, CheckCircle, Searc
 import { Link } from 'react-router-dom';
 
 const features = [
-    { icon: Upload, color: '#3b82f6', title: 'Easy Achievement Upload', points: ['Supports images, PDFs, Word documents', 'Drag & drop file upload', 'Real-time progress indicator', 'Multi-file upload (up to 5 per achievement)'] },
-    { icon: Shield, color: '#8b5cf6', title: 'Transparent Verification', points: ['Faculty review queue', 'Approve or reject with remarks', 'Full audit trail', 'Real-time status updates for students'] },
-    { icon: BarChart3, color: '#10b981', title: 'Analytics Dashboard', points: ['Department-wise statistics', 'Category trend charts', 'Monthly submission trends', 'Top performers leaderboard'] },
-    { icon: Globe, color: '#f59e0b', title: 'Digital Portfolio', points: ['Publicly shareable link', 'Category-based filtering', 'Verified achievements badge', 'Social links integration'] },
-    { icon: Award, color: '#ef4444', title: 'Points & Recognition', points: ['Tiered points system (10–100)', 'Level-based rewards', 'Performance comparison', 'Department ranking'] },
-    { icon: TrendingUp, color: '#06b6d4', title: 'Performance Tracking', points: ['Semester-wise tracking', 'Progress over time', 'Category breakdown', 'Peer benchmarking'] },
-    { icon: Search, color: '#ec4899', title: 'Smart Filtering', points: ['Multi-parameter search', 'Status-based filtering', 'Category & level filters', 'Paginated results'] },
-    { icon: Zap, color: '#84cc16', title: 'Fast & Secure', points: ['JWT authentication', 'Role-based access control', 'Helmet security headers', 'Input sanitization'] },
+    { icon: Upload, color: '#003366', title: 'Easy Achievement Upload', points: ['Supports images, PDFs, Word documents', 'Drag & drop file upload', 'Real-time progress indicator', 'Multi-file upload (up to 5 per achievement)'] },
+    { icon: Shield, color: '#003366', title: 'Transparent Verification', points: ['Faculty review queue', 'Approve or reject with remarks', 'Full audit trail', 'Real-time status updates for students'] },
+    { icon: BarChart3, color: '#003366', title: 'Analytics Dashboard', points: ['Department-wise statistics', 'Category trend charts', 'Monthly submission trends', 'Top performers leaderboard'] },
+    { icon: Globe, color: '#003366', title: 'Digital Portfolio', points: ['Publicly shareable link', 'Category-based filtering', 'Verified achievements badge', 'Social links integration'] },
+    { icon: Award, color: '#003366', title: 'Points & Recognition', points: ['Tiered points system (10–100)', 'Level-based rewards', 'Performance comparison', 'Department ranking'] },
+    { icon: TrendingUp, color: '#003366', title: 'Performance Tracking', points: ['Semester-wise tracking', 'Progress over time', 'Category breakdown', 'Peer benchmarking'] },
+    { icon: Search, color: '#003366', title: 'Smart Filtering', points: ['Multi-parameter search', 'Status-based filtering', 'Category & level filters', 'Paginated results'] },
+    { icon: Zap, color: '#003366', title: 'Fast & Secure', points: ['JWT authentication', 'Role-based access control', 'Helmet security headers', 'Input sanitization'] },
 ];
 
 const FeaturesPage = () => (

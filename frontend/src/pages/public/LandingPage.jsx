@@ -11,12 +11,12 @@ import {
 } from 'lucide-react';
 
 const quickLinks = [
-    { title: 'Hackathons', icon: 'https://img.icons8.com/?size=100&id=wgH2Qk7mFnEl&format=png&color=ff6b6b', color: '#ff6b6b' },
-    { title: 'Coding', icon: Terminal, color: '#4facfe' },
-    { title: 'Internships', icon: Briefcase, color: '#00f2fe' },
-    { title: 'Mentorship', icon: Users, color: '#f093fb' },
-    { title: 'Courses', icon: BookOpen, color: '#43e97b' },
-    { title: 'Practice', icon: Code, color: '#fa709a' },
+    { title: 'Hackathons', icon: Trophy, color: '#003366' },
+    { title: 'Coding', icon: Terminal, color: '#003366' },
+    { title: 'Internships', icon: Briefcase, color: '#003366' },
+    { title: 'Mentorship', icon: Users, color: '#003366' },
+    { title: 'Courses', icon: BookOpen, color: '#003366' },
+    { title: 'Practice', icon: Code, color: '#003366' },
 ];
 
 const liveChallenges = [
@@ -324,10 +324,10 @@ const LandingPage = () => {
                         </p>
 
                         <div className="flex gap-4 items-center">
-                            <Link to="/login" className="btn btn-gold btn-lg rounded-xl px-10 shadow-2xl hover:scale-105 transition-transform border-none flex items-center gap-2">
+                            <Link to="/login" className="btn btn-gold btn-lg">
                                 Explore Opportunities <ArrowRight size={18} />
                             </Link>
-                            <Link to="/register" className="btn btn-secondary-yellow btn-lg rounded-xl px-10 border-gray-200 hover:bg-gray-50 font-bold">
+                            <Link to="/register" className="btn btn-secondary-yellow btn-lg">
                                 Register Now
                             </Link>
                         </div>
@@ -392,7 +392,7 @@ const LandingPage = () => {
                             const Icon = !isUrlIcon ? link.icon : null;
                             return (
                                 <div key={idx} className="quick-card">
-                                    <div className="quick-icon" style={{ background: `${link.color}10`, color: link.color }}>
+                                    <div className="quick-icon" style={{ background: `${link.color}12`, color: link.color }}>
                                         {isUrlIcon ? (
                                             <img
                                                 src={link.icon}
@@ -653,7 +653,7 @@ const LandingPage = () => {
 
 
 
-                            <Link to="/register" className="btn btn-primary btn-lg rounded-lg mt-8 px-12 shadow-xl hover:scale-105 transition-transform" style={{ display: 'inline-block' }}>
+                            <Link to="/register" className="btn btn-primary btn-lg mt-8">
                                 Start Earning Badges Today
                             </Link>
                         </div>
@@ -699,7 +699,7 @@ const LandingPage = () => {
                                 Explore our comprehensive user guide to master the achievement verification workflow or reach out to our support team for any technical help.
                             </p>
                             <div className="flex justify-center mt-8">
-                                <Link to="/manual" className="btn btn-secondary btn-lg rounded-md px-10 bg-white text-brand-600 border-none hover:bg-brand-50 shadow-lg flex items-center gap-3 font-bold text-lg">
+                                <Link to="/manual" className="btn btn-light btn-lg">
                                     <BookOpen size={22} /> View User Guide
                                 </Link>
                             </div>

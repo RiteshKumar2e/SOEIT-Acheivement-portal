@@ -3,12 +3,12 @@ import { UserPlus, Upload, Clock, CheckCircle, Share2, TrendingUp, ArrowRight, A
 import { Link } from 'react-router-dom';
 
 const steps = [
-    { icon: UserPlus, step: '01', title: 'Create Your Account', desc: 'Register with your college email, student ID, and department. Verify your account and set up your profile.', color: '#3b82f6' },
-    { icon: Upload, step: '02', title: 'Submit Achievement', desc: 'Fill in achievement details — title, category, level, date — and upload supporting certificates or proof documents.', color: '#8b5cf6' },
-    { icon: Clock, step: '03', title: 'Awaits Verification', desc: 'Your submission enters the faculty review queue. You can track its status in real-time from your dashboard.', color: '#f59e0b' },
-    { icon: CheckCircle, step: '04', title: 'Faculty Verifies', desc: 'A faculty member reviews your proof, gives remarks, and approves or requests additional information.', color: '#10b981' },
-    { icon: TrendingUp, step: '05', title: 'Earn Points & Badges', desc: 'Approved achievements earn points based on level. International > National > State > College rankings.', color: '#ef4444' },
-    { icon: Share2, step: '06', title: 'Share Your Portfolio', desc: 'Your verified achievements appear on your public digital portfolio — shareable with recruiters and institutions.', color: '#06b6d4' },
+    { icon: UserPlus, step: '01', title: 'Create Your Account', desc: 'Register with your college email, student ID, and department. Verify your account and set up your profile.', color: '#003366' },
+    { icon: Upload, step: '02', title: 'Submit Achievement', desc: 'Fill in achievement details — title, category, level, date — and upload supporting certificates or proof documents.', color: '#003366' },
+    { icon: Clock, step: '03', title: 'Awaits Verification', desc: 'Your submission enters the faculty review queue. You can track its status in real-time from your dashboard.', color: '#003366' },
+    { icon: CheckCircle, step: '04', title: 'Faculty Verifies', desc: 'A faculty member reviews your proof, gives remarks, and approves or requests additional information.', color: '#003366' },
+    { icon: TrendingUp, step: '05', title: 'Earn Points & Badges', desc: 'Approved achievements earn points based on level. International > National > State > College rankings.', color: '#003366' },
+    { icon: Share2, step: '06', title: 'Share Your Portfolio', desc: 'Your verified achievements appear on your public digital portfolio — shareable with recruiters and institutions.', color: '#003366' },
 ];
 
 const HowItWorksPage = () => (

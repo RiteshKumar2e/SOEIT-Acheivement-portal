@@ -20,9 +20,9 @@ const AboutPage = () => (
 
                 <div className="about-hero-grid">
                     {[
-                        { icon: Target, title: 'Our Mission', text: 'To provide every SOEIT student with a transparent, efficient, and professional platform to document, verify, and share their academic and extracurricular achievements.', color: '#3b82f6' },
-                        { icon: Eye, title: 'Our Vision', text: 'To become the gold standard for institutional achievement tracking in engineering colleges across India, enabling data-driven decisions about student potential.', color: '#8b5cf6' },
-                        { icon: Heart, title: 'Our Values', text: 'Transparency in verification, fairness in recognition, and excellence in design. We believe every student achievement deserves proper documentation and celebration.', color: '#10b981' },
+                        { icon: Target, title: 'Our Mission', text: 'To provide every SOEIT student with a transparent, efficient, and professional platform to document, verify, and share their academic and extracurricular achievements.', color: '#003366' },
+                        { icon: Eye, title: 'Our Vision', text: 'To become the gold standard for institutional achievement tracking in engineering colleges across India, enabling data-driven decisions about student potential.', color: '#003366' },
+                        { icon: Heart, title: 'Our Values', text: 'Transparency in verification, fairness in recognition, and excellence in design. We believe every student achievement deserves proper documentation and celebration.', color: '#003366' },
                     ].map(({ icon: Icon, title, text, color }) => (
                         <div key={title} className="card card-body">
                             <div style={{ width: 52, height: 52, background: color + '20', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
@@ -34,7 +34,7 @@ const AboutPage = () => (
                     ))}
                 </div>
 
-                <div className="card card-body" style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.05), rgba(99,102,241,0.05))' }}>
+                <div className="card card-body" style={{ background: 'var(--bg-secondary)' }}>
                     <div className="about-content-grid">
                         <div>
                             <h2 style={{ marginBottom: '1rem' }}>About <span className="text-gradient">Arka Jain University</span></h2>

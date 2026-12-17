@@ -50,35 +50,35 @@ const Support = () => {
 
                         {/* Functional Queries */}
                         <div className="card shadow-md h-full" style={{ padding: '2.5rem', borderRadius: '1.25rem', background: 'white', display: 'flex', flexDirection: 'column' }}>
-                            <div style={{ width: 56, height: 56, background: '#f0fdf4', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
-                                <MessageSquare size={24} style={{ color: '#16a34a' }} />
+                            <div style={{ width: 56, height: 56, background: 'var(--brand-50)', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
+                                <MessageSquare size={24} style={{ color: '#003366' }} />
                             </div>
                             <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem' }}>Academic Queries</h3>
                             <p style={{ color: 'var(--gray-500)', marginBottom: '2rem', flexGrow: 1 }}>
                                 Questions about achievement categories or verification criteria? Reach out to your Faculty Coordinator.
                             </p>
-                            <button className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', borderColor: '#16a34a', color: '#16a34a' }}>
+                            <button className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem'}}>
                                 View Coordinators <ExternalLink size={16} />
                             </button>
                         </div>
 
                         {/* Documentation */}
                         <div className="card shadow-md h-full" style={{ padding: '2.5rem', borderRadius: '1.25rem', background: 'white', display: 'flex', flexDirection: 'column' }}>
-                            <div style={{ width: 56, height: 56, background: '#fff7ed', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
-                                <BookOpen size={24} style={{ color: '#ea580c' }} />
+                            <div style={{ width: 56, height: 56, background: 'var(--brand-50)', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
+                                <BookOpen size={24} style={{ color: '#003366' }} />
                             </div>
                             <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem' }}>User Guide</h3>
                             <p style={{ color: 'var(--gray-500)', marginBottom: '2rem', flexGrow: 1 }}>
                                 Learn how to maximize your portfolio with our comprehensive portal documentation and FAQs.
                             </p>
-                            <Link to="/manual" className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', borderColor: '#ea580c', color: '#ea580c' }}>
+                            <Link to="/manual" className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem'}}>
                                 Read Manual <ExternalLink size={16} />
                             </Link>
                         </div>
                     </div>
 
                     {/* FAQ Quick Link */}
-                    <div style={{ textAlign: 'center', background: 'var(--gray-900)', color: 'white', padding: '3rem', borderRadius: '2rem' }}>
+                    <div style={{ textAlign: 'center', background: 'var(--brand-600)', color: 'white', padding: '3rem', borderRadius: '1rem' }}>
                         <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem', color: 'white' }}>Still have questions?</h2>
                         <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '2.5rem' }}>Our frequently asked questions might have the answer you're looking for.</p>
                         <a href="/#faq" className="btn btn-primary" style={{ background: 'white', color: 'var(--gray-900)' }}>
