@@ -38,10 +38,21 @@ The system uses a **Bespoke Academic Design System** and is built to be resilien
 <summary><b>🖼️ View More Screenshots</b></summary>
 
 #### Home & Auth
-- [Landing Page 1.2 SOEIT GAZETTE](Screenshots/Home%20Pages/Landing%20Page%201.2%20SOEIT%20GAZETTE.png)
+| ![SOEIT Gazette](Screenshots/Home%20Pages/Landing%20Page%201.2%20SOEIT%20GAZETTE.png) | ![Achievement Badges](Screenshots/Home%20Pages/Landing%20Page%201.4%20Achievement%20Badges.png) |
+| :---: | :---: |
+| **The SOEIT Gazette** | **Achievement Badges** |
+| ![Login](Screenshots/Home%20Pages/Login%20Page.png) | ![Faculty Registration](Screenshots/Home%20Pages/Faculty%20Registration%20Page.png) |
+| **Login (official AJU logo)** | **Faculty Registration (admin approval)** |
+
+- [Landing Page: Global Tech Ecosystem](Screenshots/Home%20Pages/Landing%20Page%201.3%20Global%20Systems.png)
+- [Landing Page on Mobile](Screenshots/Home%20Pages/Mobile%20Landing%20Page.png)
+- [About](Screenshots/Home%20Pages/About%20Page.png)
 - [Our Features](Screenshots/Home%20Pages/Our%20Features.png)
-- [How Project Works](Screenshots/Home%20Pages/How%20%20Project%20Works.png)
-- [Login Page](Screenshots/Home%20Pages/Login%20Page.png)
+- [How It Works](Screenshots/Home%20Pages/How%20%20Project%20Works.png)
+- [Contact](Screenshots/Home%20Pages/Contact%20Page.png)
+- [Support](Screenshots/Home%20Pages/Support%20Page.png)
+- [Student Registration](Screenshots/Home%20Pages/Student%20Registration%20Page.png)
+- [Admin Login](Screenshots/Home%20Pages/Admin%20Login%20Page.png)
 
 #### Student Features
 - [Course Registry](Screenshots/Student%20Module/Course%20Registry%20Page.png)
@@ -88,8 +99,8 @@ The portal is built on a **full-stack modern architecture** (REVN Stack + React 
 | Role | Access Level | Responsibilities |
 | :-- | :-- | :-- |
 | **Student** | Learner | Submit achievements, manage internships/projects, track courses, view public portfolios. |
-| **Faculty** | Overseer | Verify department achievements, browse scholar directory, broadcast notices. |
-| **Admin** | Manager | User management, platform-wide analytics, data verification, system configuration. |
+| **Faculty** | Overseer | Verify department achievements, browse scholar directory, broadcast notices. Faculty accounts need admin approval before first sign-in. |
+| **Admin** | Manager | User management, faculty account approval, platform-wide analytics, data verification, system configuration. |
 
 ---
 
@@ -99,7 +110,7 @@ The portal is built on a **full-stack modern architecture** (REVN Stack + React 
 #### For Students
 - 📜 **Achievement Registry** — Submit certificates with direct DB BLOB storage.
 - 📄 **Resume Generator** — One-click 100% ATS-compliant DOCX/PDF resume exports.
-- 🎯 **Portfolio Builder** — Public, shareable professional profiles.
+- 🎯 **Portfolio Builder** — Shareable professional profiles. Opt-in: a portfolio stays private until the student makes it public.
 - 🏆 **Gamified Leaderboard** — Weekly rankings based on verified achievement points.
 - 📚 **Course Tracker** — Log courses, track progress, and upload completion certificates.
 - 💼 **Internship Hub** — Browse postings, log industry experiences, and track applications.
@@ -130,6 +141,21 @@ The portal is built on a **full-stack modern architecture** (REVN Stack + React 
 
 
 ## 🆕 Recent Updates
+
+### December 2026
+- 🛡️ **Faculty Approval** — Faculty sign-ups now wait for admin approval before they can log in. The registration form explains this, asks for an Employee ID and uses a department dropdown.
+- 🔑 **Password Rule** — Passwords need at least 8 characters (up to 128), checked in the browser and on the server.
+- 🔒 **Opt-in Public Portfolios** — Portfolios are private until the student switches them on from the profile page. The dashboard shows a reminder, and contact details are never shown publicly.
+- ✅ **Verification Details** — Every approved achievement shows who verified it, when, and links to the proof.
+- 🏁 **Live Competitions** — The home page lists only open hackathons and competitions (`/api/hackathons/upcoming`), each linking to its official site.
+- 🍪 **Cookie Choices** — The cookie banner now has Reject all, Customize and Accept all.
+- 🧭 **One Navbar Everywhere** — All public pages share the same navbar and footer; the header stays solid while scrolling.
+- 🏛️ **Official AJU Branding** — The Arka Jain University logo (WebP with PNG fallback) on all sign-in pages, navy brand colours instead of maroon, and one consistent "SOEIT Portal" name.
+- 📰 **SOEIT Gazette Refresh** — The Gazette now carries factual notes on how the portal works instead of anonymous quotes.
+- 🗓️ **Clean Batch Data** — Batch is picked from a list and stored as `YYYY-YY` (e.g. `2022-26`); older `2022-2026` values are converted automatically.
+- 📞 **Real Contact Details** — AJU helpline and SOEIT email as tappable links; the contact form opens your email app with the message ready.
+- ⚡ **Cache Fix** — API responses are cached per viewer and only when successful, so one user's data can never be served to another.
+- 👨‍💻 **Credits** — Footer credits for Ritesh Kumar & Gourav Kumar Pandey.
 
 ### June 2026
 - 🔐 **Forgot-Password Fix** — Reset tokens are now saved with a targeted `saveResetToken()` update instead of a full-row `save()`, so a partially fetched user record can no longer overwrite other profile fields during a password reset request.
@@ -219,6 +245,7 @@ SOEIT-Achievement-Portal/
 | `POST` | `/api/achievement/submit` | Submit achievement (Multipart) |
 | `GET` | `/api/achievement/pending` | [Faculty] Get pending items |
 | `GET` | `/api/user/portfolio/:id` | Public Portfolio View |
+| `GET` | `/api/hackathons/upcoming` | Open competitions for the home page (closed ones are filtered out) |
 | `POST` | `/api/badge/generate` | Manual Badge Trigger (Admin) |
 
 *Full documentation available at [docs/API_DOCS.md](docs/API_DOCS.md)*
@@ -228,6 +255,9 @@ SOEIT-Achievement-Portal/
 ## 🛡️ Security & Compliance
 - **JWT + RBAC** — Fine-grained access control.
 - **Bcrypt Hashing** — 12-round salt for passwords.
+- **Password Policy** — At least 8 characters with upper case, lower case, a number and a symbol (checked on the server too).
+- **Faculty Approval** — New faculty accounts stay inactive until an admin approves them; self-registration can never create an admin.
+- **Private by Default** — Public portfolios are opt-in, and email and phone are never shown to visitors.
 - **Helmet.js** — HTTP security headers.
 - **SQL Injection Protection** — Prepared statements via LibSQL.
 - **Input Sanitization** — Global middleware for request cleaning.

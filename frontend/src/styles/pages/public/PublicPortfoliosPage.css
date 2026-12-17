@@ -407,3 +407,8 @@
         font-size: 1.5rem;
     }
 }
+/* Clear the fixed 80px navbar */
+.pp-hero { padding-top: 8rem; }
+@media (max-width: 768px) {
+    .pp-hero { padding-top: 7rem; }
+}
