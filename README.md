@@ -5,7 +5,7 @@
 [![Express](https://img.shields.io/badge/Express-v5.2-90c53f?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![React](https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
 [![Vite](https://img.shields.io/badge/Vite-v7.3-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![React Native](https://img.shields.io/badge/React%20Native-0.81-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactnative.dev/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://developer.android.com/compose)
 [![Turso](https://img.shields.io/badge/Database-LibSQL%2FTurso-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://turso.tech/)
 [![License](https://img.shields.io/badge/License-ISC-green?style=for-the-badge)](LICENSE)
 
@@ -70,7 +70,7 @@ The system uses a **Bespoke Academic Design System** and is built to be resilien
 
 ## 🏗️ Technical Architecture
 
-The portal is built on a **full-stack modern architecture** (REVN Stack + React Native) with **Turso/LibSQL** as the robust persistence layer.
+The portal is built on a **full-stack modern architecture** (REVN Stack + native Android app in Kotlin) with **Turso/LibSQL** as the robust persistence layer.
 
 ### Core Stack Components:
 
@@ -78,7 +78,7 @@ The portal is built on a **full-stack modern architecture** (REVN Stack + React 
 | :--- | :--- | :--- |
 | **Frontend Web** | React 19.2 + Vite 7.3 | High-performance student/faculty/admin dashboard |
 | **Backend API** | Node.js + Express 5.2 | RESTful API with JWT authentication & RBAC |
-| **Mobile App** | React Native 0.81 + Expo 54 | Cross-platform mobile companion app (iOS/Android) |
+| **Mobile App** | Kotlin + Jetpack Compose (Material 3) | Native Android app on the same API and data as the website |
 | **Database** | Turso/LibSQL | Cloud SQLite with BLOB support for binary media storage |
 | **Security** | JWT + Google OAuth | Hybrid auth (Token-based + Social login) |
 | **Email** | Brevo API | REST-based email service (transactional & broadcasting) |
@@ -129,12 +129,13 @@ The portal is built on a **full-stack modern architecture** (REVN Stack + React 
 
 ---
 
-### 📱 Mobile App (React Native + Expo)
-- 🔐 **Secure Access** — JWT-based login with SecureStore encryption.
-- 📤 **Instant Upload** — Native camera/gallery integration for certificates.
-- 🔔 **Push Notifications** — Real-time alerts for verification status and notices.
-- 🎨 **Premium UI** — Modern design system with smooth transitions and gradients.
-- 📄 **Mobile Resume** — Generate and share professional resumes directly from the device.
+### 📱 Android App (Kotlin + Jetpack Compose)
+- 🔄 **Same data as the website** — Talks to the same backend, so anything done in the app shows on the portal and the other way round.
+- 🔐 **Sign-in and registration** — Email OTP verification, the same password rule as the website, and the faculty approval step.
+- 🎓 **Students** — Dashboard with activity points, upload certificates (PDF, images, Word), edit and resubmit rejected work, courses, projects, internships, openings, hackathons, events, notices, leaderboard and an opt-in portfolio you can share.
+- 🧑‍🏫 **Faculty** — Verify achievements with remarks, student directory, course assignments, internship postings, hackathon control, events, notices and reports.
+- 🛡️ **Admins** — Everything faculty can do, plus approving new faculty accounts and activating, deactivating or removing users.
+- 🎨 **Portal branding** — Official navy and gold, the AJU logo and Material 3 components.
 
 ---
 
@@ -143,6 +144,8 @@ The portal is built on a **full-stack modern architecture** (REVN Stack + React 
 ## 🆕 Recent Updates
 
 ### December 2026
+- 📱 **New Android App in Kotlin** — The Expo/React Native app is replaced by a native Kotlin app (Jetpack Compose, Material 3) covering every student, faculty and admin screen, on the same live data as the website.
+- 🐞 **Portfolio visibility fix** — Turning off “Show on my portfolio” when uploading an achievement now really keeps it off the public portfolio.
 - 🛡️ **Faculty Approval** — Faculty sign-ups now wait for admin approval before they can log in. The registration form explains this, asks for an Employee ID and uses a department dropdown.
 - 🔑 **Password Rule** — Passwords need at least 8 characters (up to 128), checked in the browser and on the server.
 - 🔒 **Opt-in Public Portfolios** — Portfolios are private until the student switches them on from the profile page. The dashboard shows a reminder, and contact details are never shown publicly.
@@ -190,12 +193,11 @@ SOEIT-Achievement-Portal/
 │   │   └── utils/                       # Resume & PDF generators
 │   └── vite.config.js                   # Build & Proxy config
 │
-└── 📱 soeit-app/                        # React Native (Expo) Mobile App
-    ├── src/
-    │   ├── screens/                     # Feature-specific native screens
-    │   ├── navigation/                  # App stack & drawer navigation
-    │   └── services/                    # API integration
-    └── app.json                         # Expo configuration
+└── 📱 soeit-app/                        # Native Android app (Kotlin + Jetpack Compose)
+    ├── app/src/main/java/com/soeitdeveloper/soeitapp/
+    │   ├── data/                        # API client, models, session
+    │   └── ui/                          # Theme, components, screens, navigation
+    └── gradle/libs.versions.toml        # Library versions
 ```
 
 ---
@@ -206,7 +208,7 @@ SOEIT-Achievement-Portal/
 - **Node.js** v18+
 - **Turso Account** ([Sign up](https://turso.tech/))
 - **Brevo API Key** ([Get Key](https://app.brevo.com/))
-- **Expo Go** (for mobile testing)
+- **JDK 17+ and the Android SDK** (for the Android app)
 
 ### Installation
 
@@ -217,7 +219,6 @@ SOEIT-Achievement-Portal/
    # Install in each directory
    cd backend && npm install
    cd ../frontend && npm install
-   cd ../soeit-app && npm install
    ```
 
 2. **Environment Setup:**
@@ -230,10 +231,14 @@ SOEIT-Achievement-Portal/
    
    # Terminal 2: Frontend
    cd frontend && npm run dev
-   
-   # Terminal 3: Mobile
-   cd soeit-app && npm start
    ```
+
+4. **Build the Android app:**
+   ```bash
+   cd soeit-app
+   ./gradlew assembleRelease   # APK in app/build/outputs/apk/release/
+   ```
+   The app uses the live API at `soeit-acheivement-portal.onrender.com`. To point it elsewhere, change `HOST` in `app/src/main/java/com/soeitdeveloper/soeitapp/data/Api.kt`.
 
 ---
 

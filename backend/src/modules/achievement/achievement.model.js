@@ -12,6 +12,9 @@ const pointsMap = {
     University: 30, College: 20, Department: 10,
 };
 
+// Form uploads send booleans as text, so "false" and "0" must count as false.
+const isTrue = (v) => v === true || v === 1 || v === 'true' || v === '1';
+
 const rowToAchievement = (row) => {
     if (!row) return null;
     return {
@@ -138,7 +141,7 @@ const Achievement = {
                 data.certificateUrl || '',
                 JSON.stringify(data.proofFiles || []),
                 data.status || 'pending',
-                data.isPublic !== undefined ? (data.isPublic ? 1 : 0) : 1,
+                data.isPublic !== undefined ? (isTrue(data.isPublic) ? 1 : 0) : 1,
                 JSON.stringify(data.tags || []),
                 pts,
             ],
@@ -246,7 +249,7 @@ const Achievement = {
             const col = colMap[key];
             if (!col) continue;
             setParts.push(`${col} = ?`);
-            if (col === 'is_public') args.push(val ? 1 : 0);
+            if (col === 'is_public') args.push(isTrue(val) ? 1 : 0);
             else if (col === 'proof_files' || col === 'tags') args.push(JSON.stringify(val));
             else if (col === 'date' || col === 'verified_at') args.push(val ? new Date(val).toISOString() : null);
             else args.push(val ?? null);
