@@ -8,6 +8,9 @@ const genId = async () => {
     return nanoid();
 };
 
+// bcrypt work factor for new hashes (older hashes are upgraded on the next login).
+const BCRYPT_ROUNDS = 10;
+
 const pointsMap = {
     International: 100, National: 75, State: 50,
     University: 30, College: 20, Department: 10,
@@ -56,6 +59,7 @@ const rowToUser = (row) => {
         createdAt: row.created_at ? new Date(row.created_at) : undefined,
         updatedAt: row.updated_at ? new Date(row.updated_at) : undefined,
         pushToken: row.push_token || '',
+        passwordChangedAt: row.password_changed_at ? new Date(row.password_changed_at) : undefined,
 
         // Methods (mimic Mongoose)
         matchPassword: async function (entered) {
@@ -67,13 +71,24 @@ const rowToUser = (row) => {
             this.resetPasswordExpire = new Date(Date.now() + 10 * 60 * 1000);
             return resetToken;
         },
+        // JSON responses always go through toObject(), so secrets cannot leak by accident.
+        toJSON: function () { return this.toObject(); },
         toObject: function () {
             const obj = { ...this };
             delete obj.matchPassword;
             delete obj.getResetPasswordToken;
             delete obj.save;
             delete obj.updateLastLogin;
+            delete obj.saveResetToken;
+            delete obj.setPassword;
+            delete obj.rehashIfWeak;
             delete obj.toObject;
+            delete obj.toJSON;
+            // Secrets never leave the server.
+            delete obj.password;
+            delete obj.resetPasswordToken;
+            delete obj.resetPasswordExpire;
+            delete obj.passwordChangedAt;
             return obj;
         },
         save: async function () {
@@ -118,6 +133,29 @@ const rowToUser = (row) => {
                 args: [this.lastLogin.toISOString(), this.id],
             });
         },
+        // Stores a new password hash, records when it changed (older login tokens stop working)
+        // and clears any outstanding reset token.
+        setPassword: async function (plain) {
+            const db = getDb();
+            this.password = await bcrypt.hash(plain, BCRYPT_ROUNDS);
+            this.passwordChangedAt = new Date();
+            this.resetPasswordToken = undefined;
+            this.resetPasswordExpire = undefined;
+            await db.execute({
+                sql: `UPDATE users SET password=?, password_changed_at=?, reset_password_token=NULL,
+                      reset_password_expire=NULL, updated_at=datetime('now') WHERE id=?`,
+                args: [this.password, this.passwordChangedAt.toISOString(), this.id],
+            });
+        },
+        // Upgrades an older, cheaper hash after a successful login (no behaviour change for the user).
+        rehashIfWeak: async function (plain) {
+            try {
+                if (bcrypt.getRounds(this.password) >= BCRYPT_ROUNDS) return;
+                const db = getDb();
+                const hash = await bcrypt.hash(plain, BCRYPT_ROUNDS);
+                await db.execute({ sql: 'UPDATE users SET password=? WHERE id=?', args: [hash, this.id] });
+            } catch { /* best effort */ }
+        },
         // Targeted persistence of reset token only. Safe to use after a partial
         // (projected) fetch, unlike save() which rewrites every column.
         saveResetToken: async function () {
@@ -141,7 +179,7 @@ const User = {
         const id = await genId();
 
         // High-performance hashing (combined steps)
-        const hashedPassword = await bcrypt.hash(data.password, 8);
+        const hashedPassword = await bcrypt.hash(data.password, BCRYPT_ROUNDS);
 
         const emailLower = data.email.toLowerCase();
         const role = data.role || 'student';

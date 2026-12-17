@@ -90,6 +90,7 @@ const LoginPage = () => {
                 <UniversityHeader />
 
                 <div className="login-card">
+                    <h1 className="sr-only">Student and faculty sign in</h1>
                     {signInReason && (
                         <div className="login-reason" role="status">
                             <Lock size={14} aria-hidden="true" /> Sign in to {signInReason}. New here? <Link to="/register">Create an account</Link>.

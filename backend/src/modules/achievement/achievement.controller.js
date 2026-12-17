@@ -7,32 +7,60 @@ const Project = require('../../modules/project/project.model');
 const HackathonActivity = require('../../modules/hackathon/hackathon-activity.model');
 const FileModel = require('../../modules/file/file.model');
 const { cache, clearCache } = require('../../utils/cache');
+const { clampInt, firstTooLong, fileContentMatchesType, safeFilename } = require('../../utils/security');
+
+const FIELD_LIMITS = { title: 200, category: 100, description: 5000, level: 100, institution: 200, tags: 500 };
+
+/** Validates achievement fields. `partial` = only check the fields that are present. Returns an error or null. */
+const validateAchievement = (body, partial = false) => {
+    for (const f of ['title', 'category', 'description', 'level', 'date']) {
+        const v = body[f];
+        if (v === undefined && partial) continue;
+        if (typeof v !== 'string' || !v.trim()) return `${f.charAt(0).toUpperCase() + f.slice(1)} is required`;
+    }
+    for (const f of ['institution', 'tags']) {
+        if (body[f] !== undefined && body[f] !== null && typeof body[f] !== 'string') return `Invalid ${f}`;
+    }
+    const tooLong = firstTooLong(body, FIELD_LIMITS);
+    if (tooLong) return `${tooLong} is too long`;
+    if (body.date !== undefined) {
+        const d = new Date(body.date);
+        if (Number.isNaN(d.getTime())) return 'Date is not valid';
+        if (d.getTime() > Date.now() + 24 * 60 * 60 * 1000) return 'Date cannot be in the future';
+        if (d.getFullYear() < 1990) return 'Date is not valid';
+    }
+    return null;
+};
+
+/** Rejects files whose content does not match their declared type (e.g. a script renamed to .pdf). */
+const checkUploadedFiles = (files) => (files || []).every(fileContentMatchesType);
+
+/** Stores uploaded proof files in the database and returns their descriptors. */
+const storeProofFiles = (files) => Promise.all((files || []).map(async (file) => {
+    const name = safeFilename(file.originalname);
+    const fileId = await FileModel.upload(file.buffer, name, file.mimetype);
+    return { id: fileId, filename: name, originalname: name, url: `/api/achievements/files/${fileId}` };
+}));
 
 // @desc    Create achievement
 // @route   POST /api/achievements
 exports.createAchievement = async (req, res, next) => {
     try {
         const { title, category, description, level, date, institution, tags, isPublic } = req.body;
-        const proofFiles = [];
 
-        if (req.files && req.files.length > 0) {
-            const uploadPromises = req.files.map(async (file) => {
-                const fileId = await FileModel.upload(file.buffer, file.originalname, file.mimetype);
-                return {
-                    id: fileId,
-                    filename: file.filename || file.originalname,
-                    originalname: file.originalname,
-                    url: `/api/achievements/files/${fileId}`,
-                };
-            });
-            const uploadedFiles = await Promise.all(uploadPromises);
-            proofFiles.push(...uploadedFiles);
+        const invalid = validateAchievement(req.body);
+        if (invalid) return res.status(400).json({ success: false, message: invalid });
+        if (!checkUploadedFiles(req.files)) {
+            return res.status(400).json({ success: false, message: 'A file does not match its type. Upload a real JPG, PNG, GIF, PDF or Word file.' });
         }
+
+        const proofFiles = await storeProofFiles(req.files);
 
         const achievement = await Achievement.create({
             studentId: req.user.id,
-            title, category, description, level, date, institution,
-            tags: tags ? tags.split(',').map(t => t.trim()) : [],
+            title: title.trim(), category: category.trim(), description: description.trim(), level: level.trim(), date,
+            institution: typeof institution === 'string' ? institution.trim() : institution,
+            tags: tags ? tags.split(',').map(t => t.trim()).filter(Boolean).slice(0, 20) : [],
             isPublic: isPublic !== undefined ? isPublic : true,
             proofFiles,
             certificateUrl: proofFiles.length > 0 ? proofFiles[0].url : '',
@@ -58,17 +86,29 @@ exports.createAchievement = async (req, res, next) => {
 exports.serveFile = async (req, res, next) => {
     try {
         const fileId = req.params.id;
+        if (!/^[A-Za-z0-9_-]{10,64}$/.test(fileId)) {
+            return res.status(404).json({ success: false, message: 'Record not found in database' });
+        }
         const cacheKey = `file_${fileId}`;
+
+        // Uploaded files are user content: never let a browser run them as a page on this origin.
+        const sendFile = (data, mimetype, filename) => {
+            res.set('Content-Type', mimetype);
+            res.set('Content-Disposition', `inline; filename="${safeFilename(filename)}"`);
+            // (Chrome's PDF viewer refuses to open inside a sandbox, so PDFs keep the viewer.)
+            if (String(mimetype).toLowerCase() !== 'application/pdf') {
+                res.set('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
+            }
+            res.set('X-Content-Type-Options', 'nosniff');
+            // Links are unguessable but can be private (proofs, photos): keep them out of shared caches.
+            res.set('Cache-Control', 'private, max-age=86400');
+            return res.send(data);
+        };
 
         // Check if file data is in memory cache
         const cachedFile = cache.get(cacheKey);
         
-        if (cachedFile) {
-            res.set('Content-Type', cachedFile.mimetype);
-            res.set('Content-Disposition', `inline; filename="${cachedFile.filename}"`);
-            res.set('Cache-Control', 'public, max-age=86400');
-            return res.send(cachedFile.data);
-        }
+        if (cachedFile) return sendFile(cachedFile.data, cachedFile.mimetype, cachedFile.filename);
 
         const file = await FileModel.findById(fileId);
         if (!file) {
@@ -85,11 +125,7 @@ exports.serveFile = async (req, res, next) => {
             filename: file.filename
         }, 600);
 
-        res.set('Content-Type', file.mimetype);
-        res.set('Content-Disposition', `inline; filename="${file.filename}"`);
-        res.set('Cache-Control', 'public, max-age=86400'); // Browser Cache for 24h
-
-        res.send(fileBuffer);
+        return sendFile(fileBuffer, file.mimetype, file.filename);
     } catch (error) {
         next(error);
     }
@@ -99,7 +135,9 @@ exports.serveFile = async (req, res, next) => {
 // @route   GET /api/achievements/my
 exports.getMyAchievements = async (req, res, next) => {
     try {
-        const { status, category, level, page = 1, limit = 10 } = req.query;
+        const { status, category, level } = req.query;
+        const page = clampInt(req.query.page, 1, 1, 100000);
+        const limit = clampInt(req.query.limit, 10, 1, 500);
 
         const query = { studentId: req.user.id };
         if (status) query.status = status;
@@ -110,11 +148,11 @@ exports.getMyAchievements = async (req, res, next) => {
         const achievements = await Achievement.find(query)
             .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
-            .limit(parseInt(limit));
+            .limit(limit);
 
         res.status(200).json({
             success: true, total,
-            page: parseInt(page),
+            page,
             pages: Math.ceil(total / limit),
             data: achievements,
         });
@@ -149,17 +187,27 @@ exports.updateAchievement = async (req, res, next) => {
         if (achievement.studentId !== req.user.id) return res.status(403).json({ success: false, message: 'Not authorized' });
         if (achievement.status === 'approved') return res.status(400).json({ success: false, message: 'Cannot edit an approved achievement' });
 
-        const { title, category, description, level, date, institution, tags, isPublic } = req.body;
-        const updates = { title, category, description, level, date, institution, isPublic, status: 'pending' };
-        if (tags) updates.tags = tags.split(',').map(t => t.trim());
+        const invalid = validateAchievement(req.body, true);
+        if (invalid) return res.status(400).json({ success: false, message: invalid });
+        if (!checkUploadedFiles(req.files)) {
+            return res.status(400).json({ success: false, message: 'A file does not match its type. Upload a real JPG, PNG, GIF, PDF or Word file.' });
+        }
+
+        // Only fields that were actually sent are changed (a missing field must not be wiped).
+        const updates = { status: 'pending' };
+        for (const f of ['title', 'category', 'description', 'level', 'date', 'institution', 'isPublic']) {
+            if (req.body[f] !== undefined) updates[f] = typeof req.body[f] === 'string' ? req.body[f].trim() : req.body[f];
+        }
+        if (typeof req.body.tags === 'string') updates.tags = req.body.tags.split(',').map(t => t.trim()).filter(Boolean).slice(0, 20);
 
         if (req.files && req.files.length > 0) {
-            const newFiles = req.files.map((file) => ({
-                filename: file.filename,
-                originalname: file.originalname,
-                url: `/uploads/certificates/${file.filename}`,
-            }));
-            updates.proofFiles = [...achievement.proofFiles, ...newFiles];
+            // New proof files are stored in the database like on create (previously they were lost).
+            const existing = achievement.proofFiles || [];
+            if (existing.length + req.files.length > 10) {
+                return res.status(400).json({ success: false, message: 'An achievement can have at most 10 proof files' });
+            }
+            const newFiles = await storeProofFiles(req.files);
+            updates.proofFiles = [...existing, ...newFiles];
             if (!achievement.certificateUrl) updates.certificateUrl = newFiles[0].url;
         }
 
@@ -264,9 +312,13 @@ exports.getPublicPortfolio = async (req, res, next) => {
         delete studentData.resetPasswordExpire;
         delete studentData.pushToken;
         if (!isOwner && !isStaff) {
-            // Contact details are not shown to the public.
+            // Contact details and account metadata are not shown to the public.
             delete studentData.email;
             delete studentData.phone;
+            delete studentData.lastLogin;
+            delete studentData.isActive;
+            delete studentData.isVerified;
+            delete studentData.updatedAt;
         }
 
         res.status(200).json({ success: true, student: studentData, achievements, courses: coursesRows, internships, projects, stats });

@@ -1,152 +1,146 @@
 /**
- * SOEIT SMART SYNC ENGINE (No-API / Scraper Edition)
- * Automatically fetches and parses progress from 20+ platforms using public links.
+ * SOEIT course progress reader.
+ *
+ * Reads progress from a student's public course/certificate link where the platform exposes it.
+ * Safety rules (this code fetches URLs supplied by users):
+ *   - only https links on known course platforms are fetched (no internal hosts, no arbitrary sites);
+ *   - the resolved address must be public (no private, loopback or link-local IPs);
+ *   - no redirects, a short timeout and a small response size limit;
+ *   - when progress cannot be read, nothing is invented: the caller is told it is unknown.
  */
-
 const axios = require('axios');
 const cheerio = require('cheerio');
+const dns = require('dns').promises;
+const net = require('net');
+const https = require('https');
+
+// Hosts (and their subdomains) that may be fetched.
+const ALLOWED_HOSTS = [
+    'coursera.org', 'udemy.com', 'nptel.ac.in', 'swayam.gov.in', 'w3schools.com',
+    'freecodecamp.org', 'geeksforgeeks.org', 'edx.org', 'linkedin.com', 'hackerrank.com',
+    'credly.com', 'skillsoft.com', 'simplilearn.com', 'greatlearning.in', 'mygreatlearning.com',
+];
+
+const isAllowedHost = (hostname) => {
+    const h = String(hostname || '').toLowerCase().replace(/\.$/, '');
+    return ALLOWED_HOSTS.some((d) => h === d || h.endsWith(`.${d}`));
+};
+
+/** True for loopback, private, link-local, CGNAT, multicast and other non-public addresses. */
+const isPrivateAddress = (ip) => {
+    if (net.isIPv4(ip)) {
+        const [a, b] = ip.split('.').map(Number);
+        return a === 0 || a === 10 || a === 127 || a >= 224 ||
+            (a === 100 && b >= 64 && b <= 127) ||
+            (a === 169 && b === 254) ||
+            (a === 172 && b >= 16 && b <= 31) ||
+            (a === 192 && b === 168) ||
+            (a === 192 && b === 0) ||
+            (a === 198 && (b === 18 || b === 19));
+    }
+    if (net.isIPv6(ip)) {
+        const v = ip.toLowerCase();
+        if (v.startsWith('::ffff:')) return isPrivateAddress(v.slice(7));
+        return v === '::' || v === '::1' || v.startsWith('fc') || v.startsWith('fd') ||
+            v.startsWith('fe80') || v.startsWith('ff');
+    }
+    return true;
+};
+
+/** Validates a URL for fetching. Returns a URL object or null. */
+const toSafeUrl = async (link) => {
+    let url;
+    try {
+        url = new URL(String(link || '').trim());
+    } catch {
+        return null;
+    }
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    if (url.port && url.port !== '443') return null;
+    if (!isAllowedHost(url.hostname)) return null;
+    try {
+        const addresses = await dns.lookup(url.hostname, { all: true });
+        if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address))) return null;
+    } catch {
+        return null;
+    }
+    return url;
+};
+
+// The address is checked again at connect time, so a DNS answer that changes between the
+// check above and the request (DNS rebinding) still cannot reach an internal address.
+const guardedAgent = new https.Agent({
+    lookup: (hostname, options, callback) => {
+        require('dns').lookup(hostname, { ...options, all: false }, (err, address, family) => {
+            if (err) return callback(err);
+            if (isPrivateAddress(address)) return callback(new Error('Blocked address'));
+            callback(null, address, family);
+        });
+    },
+});
+
+const fetchPage = async (url) => {
+    const res = await axios.get(url.toString(), {
+        httpsAgent: guardedAgent,
+        proxy: false,
+        timeout: 5000,
+        maxRedirects: 0,
+        maxContentLength: 2 * 1024 * 1024,
+        responseType: 'text',
+        headers: { 'User-Agent': 'SOEIT-Portal-ProgressReader/1.0' },
+        validateStatus: (s) => s >= 200 && s < 300,
+    });
+    return String(res.data || '');
+};
+
+const result = (progress) => {
+    const p = Math.max(0, Math.min(100, Math.round(progress)));
+    return { progress: p, status: p >= 100 ? 'Completed' : 'Ongoing', found: true };
+};
+const UNKNOWN = { found: false };
 
 class SmartSyncEngine {
-    constructor() {
-        // Platform specific selectors/logic for scraping
-        this.scrapers = {
-            'freeCodeCamp': this.scrapeFreeCodeCamp,
-            'GeeksforGeeks': this.scrapeGFG,
-            'Coursera': this.scrapeCoursera,
-            'Udemy': this.scrapeUdemy,
-            'NPTEL': this.scrapeNPTEL,
-            'W3Schools': this.scrapeW3Schools
-        };
-    }
-
     /**
-     * Main Sync Entry Point
-     * @param {string} platform - The platform name
-     * @param {string} courseName - Name of the course
-     * @param {string} courseLink - The public link or profile link
-     * @param {object} credentials - Optional session/username
+     * @param {string} platform  - course platform name
+     * @param {string} courseName - unused, kept for API compatibility
+     * @param {string} courseLink - the public course/certificate/profile link
+     * @returns {{found: boolean, progress?: number, status?: string, reason?: string}}
      */
-    async syncProgress(platform, courseName, courseLink, credentials = {}) {
-        try {
-            // Priority 1: Check if we have a specialized scraper
-            const scraper = this.scrapers[platform];
-            if (scraper) {
-                return await scraper.call(this, courseLink, credentials, courseName);
-            }
+    async syncProgress(platform, courseName, courseLink) {
+        if (!courseLink) return { ...UNKNOWN, reason: 'no-link' };
 
-            // Priority 2: Generic Scraper (Searches for progress indicators in HTML)
-            if (courseLink && courseLink.startsWith('http')) {
-                return await this.genericScraper(courseLink);
-            }
+        const url = await toSafeUrl(courseLink);
+        if (!url) return { ...UNKNOWN, reason: 'unsupported-link' };
 
-            // Fallback: Return a realistic simulation if no link is provided
-            return this.simulation();
-        } catch (error) {
-            console.error(`Sync Engine Error [${platform}]:`, error.message);
-            return this.simulation(); // Graceful degradation
+        // Public certificate / verification pages mean the course is finished.
+        if (/\/(verify|certificate|certificates|cert|accomplishments)\b/i.test(url.pathname)) {
+            return result(100);
         }
-    }
 
-    // --- SPECIALIZED SCRAPERS ---
-
-    async scrapeFreeCodeCamp(link, creds) {
-        // freeCodeCamp has a public JSON profile
-        // e.g. https://www.freecodecamp.org/api/users/get-public-profile?username=anmol
-        const username = creds.username || link.split('/').pop();
         try {
-            const res = await axios.get(`https://www.freecodecamp.org/api/users/get-public-profile?username=${username}`);
-            const data = res.data;
-            if (data && data.entities && data.entities.user) {
-                const user = data.entities.user[Object.keys(data.entities.user)[0]];
-                // fCC doesn't give a "percentage" easily, but we can count completed challenges
-                const completedCount = Object.keys(user.completedChallenges || {}).length;
-                const progress = Math.min(100, Math.floor(completedCount / 5)); // Dummy logic: 1% per 5 challenges
-                return { progress, status: progress === 100 ? 'Completed' : 'Ongoing' };
-            }
-        } catch (e) {}
-        return this.simulation();
-    }
-
-    async scrapeGFG(link, creds) {
-        // Scrapping GeeksforGeeks Public Profile
-        const username = creds.username || link.split('/').pop();
-        try {
-            const res = await axios.get(`https://auth.geeksforgeeks.org/user/${username}/practice`, {
-                headers: { 'User-Agent': 'Mozilla/5.0' }
-            });
-            const $ = cheerio.load(res.data);
-            const score = $('.score_card_value').first().text().trim();
-            const progress = score ? Math.min(100, parseInt(score) % 100) : 10; 
-            return { progress, status: 'Ongoing' };
-        } catch (e) {}
-        return this.simulation();
-    }
-
-    async scrapeCoursera(link) {
-        // Coursera progress is private, but if it's a certificate link, it's 100%
-        if (link.includes('verify') || link.includes('certificate')) {
-            return { progress: 100, status: 'Completed' };
-        }
-        return this.genericScraper(link);
-    }
-
-    async scrapeUdemy(link) {
-        // Simulating parsing a public profile or dashboard if accessible
-        return this.genericScraper(link);
-    }
-
-    async scrapeNPTEL(link) {
-        // NPTEL/Swayam parsing
-        return this.genericScraper(link);
-    }
-
-    async scrapeW3Schools(link) {
-        // W3Schools usually has public certificates
-        if (link.includes('cert')) return { progress: 100, status: 'Completed' };
-        return this.genericScraper(link);
-    }
-
-    // --- GENERIC ENGINE ---
-
-    async genericScraper(url) {
-        try {
-            const res = await axios.get(url, { 
-                timeout: 5000,
-                headers: { 'User-Agent': 'Mozilla/5.0 SOEIT_BOT' }
-            });
-            const html = res.data.toLowerCase();
+            const html = await fetchPage(url);
             const $ = cheerio.load(html);
 
-            // Strategy A: Look for text like "XX%"
-            const percentageMatch = html.match(/(\d{1,3})%/);
-            if (percentageMatch && percentageMatch[1]) {
-                const p = parseInt(percentageMatch[1]);
-                if (p > 0 && p <= 100) return { progress: p, status: p === 100 ? 'Completed' : 'Ongoing' };
+            const aria = $('[aria-valuenow]').first().attr('aria-valuenow');
+            if (aria !== undefined) {
+                const p = parseInt(aria, 10);
+                if (!Number.isNaN(p) && p >= 0 && p <= 100) return result(p);
             }
 
-            // Strategy B: Look for progress bar attributes
-            const ariaVal = $('[aria-valuenow]').attr('aria-valuenow');
-            if (ariaVal) {
-                const p = parseInt(ariaVal);
-                return { progress: p, status: p === 100 ? 'Completed' : 'Ongoing' };
+            const text = $('body').text().replace(/\s+/g, ' ');
+            const m = text.match(/(\d{1,3})\s*%\s*(complete|completed|progress|done)/i);
+            if (m) {
+                const p = parseInt(m[1], 10);
+                if (p >= 0 && p <= 100) return result(p);
             }
-
-            return { progress: 15, status: 'Ongoing' }; // Default if found but no progress detected
-        } catch (e) {
-            return this.simulation();
+        } catch (error) {
+            console.warn(`Progress read failed for ${platform}: ${error.code || error.message}`);
         }
-    }
-
-    simulation() {
-        // Real-time incremental logic for demo purposes
-        const randomInc = Math.floor(Math.random() * 10) + 1;
-        return { 
-            progress: Math.min(100, 30 + randomInc), 
-            status: 'Ongoing',
-            syncedAt: new Date().toISOString(),
-            method: 'Web Scraper v2.0'
-        };
+        return { ...UNKNOWN, reason: 'not-found' };
     }
 }
 
 module.exports = new SmartSyncEngine();
+module.exports.isPrivateAddress = isPrivateAddress;
+module.exports.isAllowedHost = isAllowedHost;
+module.exports.toSafeUrl = toSafeUrl;

@@ -1,6 +1,13 @@
 const jwt = require('jsonwebtoken');
 const User = require('../modules/user/user.model');
 
+const verifyToken = (token) => jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+
+// A token issued before the password was last changed must no longer work
+// (one-second grace because "iat" has second precision).
+const issuedBeforePasswordChange = (decoded, user) =>
+    user.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime() - 1000;
+
 exports.protect = async (req, res, next) => {
     let token;
 
@@ -15,11 +22,11 @@ exports.protect = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = verifyToken(token);
         const user = await User.findById(decoded.id);
 
-        if (!user) {
-            return res.status(401).json({ success: false, message: 'User not found' });
+        if (!user || issuedBeforePasswordChange(decoded, user)) {
+            return res.status(401).json({ success: false, message: 'Session expired. Please sign in again.' });
         }
         if (!user.isActive) {
             return res.status(401).json({ success: false, message: 'Account is deactivated' });
@@ -56,10 +63,10 @@ exports.optionalProtect = async (req, res, next) => {
     if (!token) return next();
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = verifyToken(token);
         const user = await User.findById(decoded.id);
 
-        if (user && user.isActive) {
+        if (user && user.isActive && !issuedBeforePasswordChange(decoded, user)) {
             req.user = {
                 id: user.id,
                 _id: user.id,
@@ -79,10 +86,10 @@ exports.optionalProtect = async (req, res, next) => {
 
 exports.authorize = (...roles) => {
     return (req, res, next) => {
-        if (!roles.includes(req.user.role)) {
+        if (!req.user || !roles.includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
-                message: `Role '${req.user.role}' is not authorized to access this route`,
+                message: 'You do not have permission to perform this action',
             });
         }
         next();

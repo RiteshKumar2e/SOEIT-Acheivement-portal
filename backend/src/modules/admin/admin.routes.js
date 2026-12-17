@@ -26,7 +26,7 @@ router.put('/achievements/:id/verify', verifyAchievement);
 router.get('/students', getStudents);
 router.get('/reports', getReports);
 router.put('/users/:id', authorize('admin'), manageUser);
-router.delete('/users', deleteUsers);
+router.delete('/users', authorize('admin'), deleteUsers);
 router.get('/debug/student/:studentId/points', authorize('admin'), getStudentPointsDebug);
 router.get('/debug/badge-eligibility', authorize('admin'), checkBadgeEligibility);
 

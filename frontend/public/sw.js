@@ -1,7 +1,7 @@
 // Minimal service worker: makes the portal installable and keeps a copy of the
 // app shell so the installed app still opens without a connection.
 // API calls and uploads always go to the network; nothing user-specific is cached.
-const CACHE = 'soeit-shell-v1';
+const CACHE = 'soeit-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -23,7 +23,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(request)
             .then((res) => {
-                if (res.ok) {
+                // Only the home page refreshes the offline copy. Other pages (login, dashboard,
+                // 404) have their own title and robots tags, so they must not replace it.
+                if (res.ok && new URL(request.url).pathname === '/') {
                     const copy = res.clone();
                     caches.open(CACHE).then((c) => c.put('/', copy));
                 }

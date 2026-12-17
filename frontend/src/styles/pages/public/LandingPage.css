@@ -245,6 +245,14 @@
     background: rgba(0,0,0,0.15);
     cursor: pointer;
     transition: all 0.3s ease;
+    /* button reset (the dots are real buttons so keyboards can use them) */
+    border: 0;
+    padding: 0;
+    appearance: none;
+}
+.hero-img-dot:focus-visible {
+    outline: 2px solid #002147;
+    outline-offset: 3px;
 }
 
 .hero-img-dot.active {
@@ -2250,8 +2258,7 @@ a.quick-card:focus-visible { outline: 3px solid #b38b1a; outline-offset: 2px; }
     gap: 0.25rem;
     font-size: 0.68rem;
     font-weight: 600;
-    color: #7a5c00;
-    opacity: 0.85;
+    color: #6b4f00; /* 4.5:1+ on the tile background (was faded with opacity) */
 }
 /* Close the gap between the hero and the category tiles */
 @media (min-width: 1025px) {

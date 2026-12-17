@@ -11,6 +11,15 @@ import {
     Smartphone, Download, MonitorSmartphone, Bell
 } from 'lucide-react';
 
+// Platforms students use (logos are served locally: no third-party requests or cookies).
+const ECOSYSTEM = [
+    { name: 'GitHub', url: 'https://github.com', logo: '/logos/github.webp' },
+    { name: 'LeetCode', url: 'https://leetcode.com', logo: '/logos/leetcode.webp' },
+    { name: 'Coursera', url: 'https://www.coursera.org', logo: '/logos/coursera.webp' },
+    { name: 'HackerRank', url: 'https://www.hackerrank.com', logo: '/logos/hackerrank.webp' },
+    { name: 'GeeksforGeeks', url: 'https://www.geeksforgeeks.org', logo: '/logos/geeksforgeeks.webp' },
+];
+
 // Stable link: always serves the APK attached to the newest GitHub release.
 const ANDROID_APK_URL = 'https://github.com/RiteshKumar2e/SOEIT-Acheivement-portal/releases/latest/download/SOEIT-Portal.apk';
 
@@ -187,16 +196,23 @@ const LandingPage = () => {
                                         src={img}
                                         alt={`Arka Jain University campus, photo ${idx + 1}`}
                                         className={`hero-main-img ${currentImg === idx ? 'active' : ''}`}
+                                        // First photo is the largest visible element: load it first, the rest later.
+                                        loading={idx === 0 ? 'eager' : 'lazy'}
+                                        fetchPriority={idx === 0 ? 'high' : 'low'}
+                                        decoding="async"
                                     />
                                 ))}
 
                                 {heroImages.length > 1 && (
                                     <div className="hero-img-indicators">
                                         {heroImages.map((_, idx) => (
-                                            <div
+                                            <button
+                                                type="button"
                                                 key={idx}
                                                 className={`hero-img-dot ${currentImg === idx ? 'active' : ''}`}
                                                 onClick={() => setCurrentImg(idx)}
+                                                aria-label={`Show campus photo ${idx + 1}`}
+                                                aria-pressed={currentImg === idx}
                                             />
                                         ))}
                                     </div>
@@ -220,8 +236,10 @@ const LandingPage = () => {
                                         {isUrlIcon ? (
                                             <img
                                                 src={link.icon}
-                                                alt={link.title}
+                                                alt=""
                                                 className="quick-img-icon"
+                                                loading="lazy"
+                                                decoding="async"
                                             />
                                         ) : (
                                             <Icon size={24} />
@@ -435,40 +453,21 @@ const LandingPage = () => {
 
                 <div className="ecosystem-marquee-container">
                     <div className="ecosystem-reel">
-                        {/* Original Set */}
-                        <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="GitHub">
-                            <img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/github-icon.png" alt="GitHub" className="ecosystem-logo" />
-                        </a>
-                        <a href="https://leetcode.com" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="LeetCode">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/LeetCode_Logo_1.png" alt="LeetCode" className="ecosystem-logo" />
-                        </a>
-
-                        <a href="https://coursera.org" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="Coursera">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/3840px-Coursera_logo_%282020%29.svg.png" alt="Coursera" className="ecosystem-logo" />
-                        </a>
-                        <a href="https://hackerrank.com" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="HackerRank">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/6/65/HackerRank_logo.png" alt="HackerRank" className="ecosystem-logo" />
-                        </a>
-                        <a href="https://geeksforgeeks.org" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="GeeksForGeeks">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/GeeksForGeeks_logo.png" alt="GeeksForGeeks" className="ecosystem-logo" />
-                        </a>
-                        {/* Duplicate Set for Infinite Scroll */}
-                        <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="GitHub">
-                            <img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/github-icon.png" alt="GitHub" className="ecosystem-logo" />
-                        </a>
-                        <a href="https://leetcode.com" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="LinkedIn">
-                            <img src="https://miro.medium.com/1*kBWo_GWrG58h28kDHwnBfg.png" alt="Leetcode" className="ecosystem-logo" />
-                        </a>
-
-                        <a href="https://coursera.org" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="Coursera">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/3840px-Coursera_logo_%282020%29.svg.png" alt="Coursera" className="ecosystem-logo" />
-                        </a>
-                        <a href="https://hackerrank.com" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="HackerRank">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/6/65/HackerRank_logo.png" alt="HackerRank" className="ecosystem-logo" />
-                        </a>
-                        <a href="https://geeksforgeeks.org" target="_blank" rel="noopener noreferrer" className="ecosystem-item" title="GeeksForGeeks">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/GeeksForGeeks_logo.png" alt="GeeksForGeeks" className="ecosystem-logo" />
-                        </a>
+                        {/* Second copy keeps the marquee seamless; it is hidden from screen readers and keyboard. */}
+                        {[false, true].map((duplicate) => ECOSYSTEM.map((p) => (
+                            <a
+                                key={`${p.name}-${duplicate ? 'b' : 'a'}`}
+                                href={p.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="ecosystem-item"
+                                title={p.name}
+                                aria-hidden={duplicate || undefined}
+                                tabIndex={duplicate ? -1 : undefined}
+                            >
+                                <img src={p.logo} alt={duplicate ? '' : p.name} className="ecosystem-logo" loading="lazy" decoding="async" height="48" />
+                            </a>
+                        )))}
                     </div>
                 </div>
             </section>
@@ -508,6 +507,8 @@ const LandingPage = () => {
                                         src={badge.url}
                                         alt={`${badge.label} Badge`}
                                         className="achievement-badge-image"
+                                        loading="lazy"
+                                        decoding="async"
                                     />
                                 </div>
                             ))}
@@ -563,7 +564,7 @@ const LandingPage = () => {
                             <div className="app-phone">
                                 <div className="app-phone-notch" />
                                 <div className="app-phone-screen">
-                                    <img src="/icon-192.png" alt="" className="app-phone-icon" />
+                                    <img src="/icon-192.png" alt="" className="app-phone-icon" loading="lazy" decoding="async" width="72" height="72" />
                                     <strong>SOEIT Portal</strong>
                                     <span>Arka Jain University</span>
                                     <div className="app-phone-stat"><Trophy size={16} /> 120 activity points</div>

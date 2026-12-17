@@ -41,7 +41,7 @@ const PublicNavbar = () => {
             <div className="container">
                 <div className="navbar-inner">
                     {/* Brand Logo */}
-                    <Link to="/" className="nav-logo">
+                    <Link to="/" className="nav-logo" aria-label="SOEIT Portal home">
                         <div className="nav-logo-icon">
                             <GraduationCap size={24} color="#fff" />
                         </div>
@@ -71,8 +71,12 @@ const PublicNavbar = () => {
 
                         {/* Mobile Toggle */}
                         <button
+                            type="button"
                             className="p-2 md:hidden text-gray-600"
                             onClick={() => setMenuOpen(!menuOpen)}
+                            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                            aria-expanded={menuOpen}
+                            aria-controls="mobile-menu"
                         >
                             {menuOpen ? <X size={24} /> : <Menu size={24} />}
                         </button>
@@ -81,7 +85,7 @@ const PublicNavbar = () => {
 
                 {/* Mobile Menu Overlay */}
                 {menuOpen && (
-                    <div className="mobile-menu-overlay">
+                    <div className="mobile-menu-overlay" id="mobile-menu">
                         {navLinks.map(({ path, label }) => (
                             <Link
                                 key={path}

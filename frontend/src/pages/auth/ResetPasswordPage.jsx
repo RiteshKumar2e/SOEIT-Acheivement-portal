@@ -80,7 +80,7 @@ const ResetPasswordPage = () => {
                     ) : (
                         <>
                             <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Create New Password</h2>
+                                <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Create New Password</h1>
                                 <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>Please enter your new strong password below.</p>
                             </div>
 

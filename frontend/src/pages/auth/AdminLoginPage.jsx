@@ -80,7 +80,7 @@ const AdminLoginPage = () => {
                         <div style={{ display: 'inline-flex', padding: '1rem', background: 'rgba(0,33,71,0.05)', borderRadius: '50%', color: '#002147', marginBottom: '1rem' }}>
                             <ShieldAlert size={32} />
                         </div>
-                        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#303657' }}>Administrative Sign In</h2>
+                        <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#303657' }}>Administrative Sign In</h1>
                         <p style={{ color: '#64748b', fontSize: '0.9rem' }}>Secure access for faculty and administrators</p>
                     </div>
 

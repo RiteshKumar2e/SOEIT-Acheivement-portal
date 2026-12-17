@@ -3,12 +3,11 @@ import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute, PublicRoute } from './routes/ProtectedRoute';
-import DashboardLayout from './components/common/DashboardLayout';
 import ScrollToTop from './components/common/ScrollToTop';
 import ScrollToTopButton from './components/common/ScrollToTopButton';
 import CookieConsent from './components/common/CookieConsent';
 import InstallAppBanner from './components/common/InstallAppBanner';
-import PageTitle from './components/common/PageTitle';
+import Seo from './components/common/Seo';
 import PublicNavbar from './components/common/PublicNavbar';
 import Footer from './components/common/Footer';
 
@@ -27,6 +26,8 @@ const PublicLayout = () => (
 );
 
 // Public Pages
+// Signed-in shell (sidebar, top bar): loaded only after sign-in, never for public visitors.
+const DashboardLayout = lazy(() => import('./components/common/DashboardLayout'));
 const LandingPage = lazy(() => import('./pages/public/LandingPage'));
 const AboutPage = lazy(() => import('./pages/public/AboutPage'));
 const HowItWorksPage = lazy(() => import('./pages/public/HowItWorksPage'));
@@ -82,7 +83,7 @@ function App() {
   return (
     <AuthProvider>
       <ScrollToTop />
-      <PageTitle />
+      <Seo />
       <ScrollToTopButton />
       <CookieConsent />
       <InstallAppBanner />
@@ -176,7 +177,7 @@ function App() {
           <Route path="*" element={
             <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-primary)', gap: '1rem' }}>
               <div style={{ fontSize: '6rem', fontWeight: 900, fontFamily: 'Space Grotesk', color: 'var(--brand-600)' }}>404</div>
-              <h2 style={{ color: 'var(--text-secondary)' }}>Page Not Found</h2>
+              <h1 style={{ color: 'var(--text-secondary)', fontSize: '1.875rem' }}>Page Not Found</h1>
               <p style={{ color: 'var(--text-muted)' }}>The page you're looking for doesn't exist.</p>
               <a href="/" className="btn btn-primary">Go Home</a>
             </div>

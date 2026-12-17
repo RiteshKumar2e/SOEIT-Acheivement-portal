@@ -78,22 +78,30 @@ exports.updateProgress = async (req, res, next) => {
 exports.syncCourse = async (req, res, next) => {
     try {
         const courseId = req.params.id;
-        const credentials = req.body; 
 
         const course = await Course.findById(courseId);
         if (!course || course.student_id !== req.user.id) {
             return res.status(404).json({ success: false, message: 'Record not found' });
         }
 
-        const result = await syncEngine.syncProgress(course.platform, course.course_name, course.course_link, credentials);
-        const updatedCourse = await Course.sync(courseId, result.progress, result.status, credentials);
-        
+        const result = await syncEngine.syncProgress(course.platform, course.course_name, course.course_link);
+        if (!result.found) {
+            // Nothing is invented: when the link does not show progress, the student updates it by hand.
+            const reasons = {
+                'no-link': 'Add a public course or certificate link to this course to sync progress.',
+                'unsupported-link': 'This link cannot be read automatically. Use a public https link from a known course platform, or update progress manually.',
+                'not-found': 'Progress could not be read from this link. Please update it manually.',
+            };
+            return res.status(422).json({ success: false, message: reasons[result.reason] || reasons['not-found'] });
+        }
+
+        const updatedCourse = await Course.sync(courseId, result.progress, result.status);
         clearCache('/api/courses');
 
-        res.status(200).json({ 
-            success: true, 
-            message: `Progress synchronized from ${course.platform}`, 
-            data: updatedCourse 
+        res.status(200).json({
+            success: true,
+            message: `Progress synchronized from ${course.platform}`,
+            data: updatedCourse
         });
     } catch (error) {
         next(error);

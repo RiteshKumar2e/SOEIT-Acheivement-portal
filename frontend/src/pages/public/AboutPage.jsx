@@ -13,6 +13,7 @@ const AboutPage = () => (
                     </p>
                 </div>
 
+                <h2 className="sr-only">Mission, vision and values</h2>
                 <div className="about-hero-grid">
                     {[
                         { icon: Target, title: 'Our Mission', text: 'To provide every SOEIT student with a transparent, efficient, and professional platform to document, verify, and share their academic and extracurricular achievements.', color: '#003366' },
@@ -43,8 +44,8 @@ const AboutPage = () => (
                         <div className="about-stats-grid">
                             {[['10+', 'Years of Excellence'], ['5000+', 'Alumni Network'], ['50+', 'Industry Partners'], ['95%', 'Placement Rate']].map(([val, lbl]) => (
                                 <div key={lbl} style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-md)', padding: '1.25rem', border: '1px solid var(--border-primary)', textAlign: 'center' }}>
-                                    <div style={{ fontSize: '1.75rem', fontWeight: 800, fontFamily: 'Space Grotesk', color: 'var(--primary-400)' }}>{val}</div>
-                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{lbl}</div>
+                                    <div style={{ fontSize: '1.75rem', fontWeight: 800, fontFamily: 'Space Grotesk', color: '#002147' }}>{val}</div>
+                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>{lbl}</div>
                                 </div>
                             ))}
                         </div>

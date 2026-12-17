@@ -1,4 +1,5 @@
 const Event = require('../../modules/event/event.model');
+const { escapeHtml } = require('../../utils/security');
 const User = require('../../modules/user/user.model');
 const Notification = require('../../modules/notification/notification.model');
 const sendEmail = require('../../utils/sendEmail');
@@ -33,9 +34,9 @@ exports.createEvent = async (req, res, next) => {
 
         let studentEmails = students.map(s => s.email);
 
-        if (!studentEmails.includes('riteshkumar90359@gmail.com')) {
-            studentEmails.push('riteshkumar90359@gmail.com');
-        }
+        // Optional monitoring copy (NOTICE_COPY_EMAIL on the server; unset = none).
+        const copyTo = process.env.NOTICE_COPY_EMAIL;
+        if (copyTo && !studentEmails.includes(copyTo)) studentEmails.push(copyTo);
 
         if (studentEmails.length > 0) {
             sendEmail({
@@ -43,19 +44,19 @@ exports.createEvent = async (req, res, next) => {
                 subject: `New Event: ${title}`,
                 message: `Hello Students,\n\nA new event has been added: ${title}.\n\nCategory: ${category}\nVenue: ${venue}\nDate: ${new Date(date).toLocaleDateString()}\n\nPlease login to the SOEIT portal to view more details.\n\nBest Regards,\nSOEIT Portal`,
                 html: getEmailTemplate({
-                    title: `New Event: ${title}`,
+                    title: `New Event: ${escapeHtml(title)}`,
                     content: `
                         <h1 class="h1">New Academic Event Published!</h1>
                         <p class="p">Hello Students, a new event has been added to the portal that might interest you:</p>
                         
                         <div style="background: #f8fafc; padding: 25px; border-radius: 8px; margin: 25px 0; border: 1px solid #e2e8f0;">
-                            <h3 style="margin-top: 0; color: #002147; font-size: 20px;">${title}</h3>
+                            <h3 style="margin-top: 0; color: #002147; font-size: 20px;">${escapeHtml(title)}</h3>
                             <div style="margin-bottom: 15px;">
-                                <span class="badge badge-info">${category}</span>
+                                <span class="badge badge-info">${escapeHtml(category)}</span>
                             </div>
-                            <p style="margin: 5px 0; color: #475569;"><strong>Venue:</strong> ${venue}</p>
+                            <p style="margin: 5px 0; color: #475569;"><strong>Venue:</strong> ${escapeHtml(venue)}</p>
                             <p style="margin: 5px 0; color: #475569;"><strong>Date:</strong> ${new Date(date).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                            <div style="margin-top: 15px; font-size: 14px; color: #64748b; line-height: 1.5;">${description}</div>
+                            <div style="margin-top: 15px; font-size: 14px; color: #64748b; line-height: 1.5;">${escapeHtml(description)}</div>
                         </div>
 
                         <p class="p">For further details, session links, and registration, please access the portal via the button below.</p>

@@ -1,4 +1,5 @@
 const Notice = require('../../modules/notice/notice.model');
+const { escapeHtml } = require('../../utils/security');
 const User = require('../../modules/user/user.model');
 const Notification = require('../../modules/notification/notification.model');
 const sendEmail = require('../../utils/sendEmail');
@@ -11,6 +12,12 @@ const { clearCache } = require('../../utils/cache');
 exports.createNotice = async (req, res, next) => {
     try {
         const { title, content, priority, targetSemester, targetBranch } = req.body;
+        if (typeof title !== 'string' || !title.trim() || typeof content !== 'string' || !content.trim()) {
+            return res.status(400).json({ success: false, message: 'Title and content are required' });
+        }
+        if (priority !== undefined && !['Low', 'Medium', 'High', 'Urgent'].includes(priority)) {
+            return res.status(400).json({ success: false, message: 'Priority must be Low, Medium, High or Urgent' });
+        }
 
         const notice = await Notice.create({ 
             title, 
@@ -44,9 +51,12 @@ exports.createNotice = async (req, res, next) => {
 
         let studentEmails = students.map(s => s.email);
 
-        if (!studentEmails.includes('riteshkumar90359@gmail.com')) {
-            studentEmails.push('riteshkumar90359@gmail.com');
-        }
+        // Optional monitoring copy of every notice (NOTICE_COPY_EMAIL on the server; unset = none).
+        const copyTo = process.env.NOTICE_COPY_EMAIL;
+        if (copyTo && !studentEmails.includes(copyTo)) studentEmails.push(copyTo);
+
+        const safeTitle = escapeHtml(title);
+        const safePriority = escapeHtml(priority || 'Medium');
 
         if (studentEmails.length > 0) {
             const targetInfo = targetSemester === 'all' 
@@ -58,18 +68,18 @@ exports.createNotice = async (req, res, next) => {
                 subject: `OFFICIAL NOTICE: ${title}`,
                 message: `Hello Students,\n\nA new official notice has been posted: ${title}.\n\nPriority: ${priority}\nContent: ${content}\n\nPlease login to the SOEIT portal to view more details.\n\nBest Regards,\nSOEIT Administration`,
                 html: getEmailTemplate({
-                    title: `Official Notice: ${title}`,
+                    title: `Official Notice: ${safeTitle}`,
                     content: `
                         <h1 class="h1">Official Academic Notice</h1>
-                        <p class="p">The following departmental notification has been issued to ${targetInfo}:</p>
+                        <p class="p">The following departmental notification has been issued to ${escapeHtml(targetInfo)}:</p>
                         
                         <div style="background: #ffffff; padding: 25px; border-radius: 8px; margin: 25px 0; border: 1px solid #e2e8f0; border-top: 5px solid ${priority === 'Urgent' ? '#ef4444' : '#002147'};">
-                            <h3 style="margin-top: 0; color: #1e293b; font-size: 18px;">${title}</h3>
+                            <h3 style="margin-top: 0; color: #1e293b; font-size: 18px;">${safeTitle}</h3>
                             <div style="margin-bottom: 15px;">
-                                <span class="badge ${priority === 'Urgent' ? 'badge-error' : 'badge-info'}">${priority} Priority</span>
+                                <span class="badge ${priority === 'Urgent' ? 'badge-error' : 'badge-info'}">${safePriority} Priority</span>
                             </div>
                             <div style="color: #334155; line-height: 1.7; font-size: 15px;">
-                                ${content.replace(/\n/g, '<br>')}
+                                ${escapeHtml(content).replace(/\n/g, '<br>')}
                             </div>
                         </div>
 

@@ -1,10 +1,12 @@
+# SOEIT Achievements Portal
+# robots.txt only guides crawlers; private pages are protected by sign-in on the server.
 User-agent: *
 Allow: /
 
-# Private, login-only areas
+# Signed-in areas (also marked noindex)
 Disallow: /dashboard
-Disallow: /admin
-Disallow: /faculty
+Disallow: /admin/
+Disallow: /faculty/
 Disallow: /profile
 Disallow: /achievements
 Disallow: /courses
@@ -13,6 +15,6 @@ Disallow: /internship-opportunities
 Disallow: /hackathons
 Disallow: /projects
 Disallow: /events
-Disallow: /reset-password
+Disallow: /reset-password/
 
 Sitemap: https://soeit-acheivement-portal.vercel.app/sitemap.xml

@@ -1,8 +1,8 @@
+const crypto = require('crypto');
+
 /**
- * Utility to generate a 6-digit numeric OTP
+ * 6-digit numeric one-time code from a cryptographically secure source.
  */
-const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-};
+const generateOTP = () => crypto.randomInt(100000, 1000000).toString();
 
 module.exports = { generateOTP };

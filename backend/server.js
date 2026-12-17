@@ -1,26 +1,31 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
-if (!process.env.JWT_SECRET) {
-    process.env.JWT_SECRET = 'soeit_dev_fallback_secret_do_not_use_in_production';
-    console.warn('⚠️  JWT_SECRET not set in .env — using fallback (dev only)');
+if (!process.env.NODE_ENV) process.env.NODE_ENV = 'development';
+const isProduction = process.env.NODE_ENV === 'production';
+
+// A missing or weak signing secret would let anyone forge login tokens, so production refuses to start.
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    if (isProduction) {
+        console.error('❌ JWT_SECRET must be set to a random value of at least 32 characters in production.');
+        process.exit(1);
+    }
+    process.env.JWT_SECRET = process.env.JWT_SECRET || require('crypto').randomBytes(48).toString('hex');
+    console.warn('⚠️  JWT_SECRET missing or short — using a temporary random secret (development only).');
 }
 if (!process.env.JWT_EXPIRE) process.env.JWT_EXPIRE = '30d';
 if (!process.env.PORT) process.env.PORT = '5000';
-if (!process.env.NODE_ENV) process.env.NODE_ENV = 'development';
 
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
-const passport = require('passport');
 const { connectDB, getDb } = require('./src/config/db');
 const compression = require('compression');
 const errorHandler = require('./src/middleware/errorHandler');
+const { rateLimit } = require('./src/utils/security');
 
-// Passport Config
-require('./src/config/passport')(passport);
 
 // Route imports
 const authRoutes = require('./src/modules/auth/auth.routes');
@@ -41,20 +46,29 @@ const badgeRoutes = require('./src/modules/badge/badge.routes');
 
 const app = express();
 
+// Render terminates TLS in front of the app; trust its proxy hop so req.ip/req.protocol are correct.
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
 // High Performance Middleware
 app.use(compression({ level: 6, threshold: 1024 })); // O(1) Compression for faster payloads
 app.set('etag', 'strong'); // Leverage browser caching
 
-// Security middleware
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+// Security middleware. This is a JSON API: nothing here is meant to be rendered as a page,
+// so the content security policy is as strict as possible. Files set their own sandbox policy.
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: {
+        useDefaults: false,
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'none'"], formAction: ["'none'"] },
+    },
+    frameguard: { action: 'deny' },
+    hsts: { maxAge: 63072000, includeSubDomains: true },
+    referrerPolicy: { policy: 'no-referrer' },
+}));
 
 // CORS configuration
 const allowedOrigins = [
-    'http://localhost:3000',
-    'http://localhost:5173',
-    'http://localhost:8081',   // Expo web dev server
-    'http://localhost:8082',
-    'http://localhost:19006',  // Expo Go web
     'https://soeit-acheivement-portal.vercel.app',
     'https://soeit-acheivement-portal-5ojpz1d9b.vercel.app',
     'https://soeit-achievement-portal.onrender.com',
@@ -65,44 +79,64 @@ const allowedOrigins = [
 // Matches any Vercel preview deployment for this project:
 // e.g. soeit-acheivement-portal-<hash>-<team>.vercel.app
 const vercelPreviewPattern = /^https:\/\/soeit-acheivement-portal(-[a-z0-9]+)*\.vercel\.app$/;
+// Local development servers (any port) are only accepted outside production.
+const localhostPattern = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{2,5})?$/;
 
 app.use(cors({
     origin: function (origin, callback) {
-        // allow requests with no origin (like mobile apps or curl requests)
+        // Requests without an Origin header (the Android app, curl, server-to-server) are not
+        // subject to CORS; authentication still applies to them.
         if (!origin) return callback(null, true);
-        if (
-            allowedOrigins.indexOf(origin) !== -1 ||
+        const ok = allowedOrigins.includes(origin) ||
             vercelPreviewPattern.test(origin) ||
-            process.env.NODE_ENV === 'development'
-        ) {
-            callback(null, true);
-        } else {
-            console.log('CORS blocked origin:', origin);
-            callback(new Error('Not allowed by CORS'));
-        }
+            (!isProduction && localhostPattern.test(origin));
+        // A disallowed origin simply gets no CORS headers (the browser blocks it) instead of a 500.
+        callback(null, ok);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
-    exposedHeaders: ['Set-Cookie'],
+    maxAge: 600,
     optionsSuccessStatus: 200 // Some legacy browsers crash on 204
 }));
 
-// Body parsers
-app.use(express.json({ limit: '100mb' }));
-app.use(express.urlencoded({ extended: true, limit: '100mb' }));
+// Body parsers. JSON bodies are small; files go through multer with their own limits.
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 app.use(cookieParser());
-app.use(passport.initialize());
 
 // Logging (development only)
 if (process.env.NODE_ENV === 'development') {
     app.use(morgan('dev'));
 }
 
-// Serve static uploads
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Server errors never send internal details (SQL, stack, file paths) to the client in production.
+// Controllers that answer 500 with error.message directly are covered here too.
+app.use((req, res, next) => {
+    const json = res.json.bind(res);
+    res.json = (body) => {
+        if (isProduction && res.statusCode >= 500 && body && typeof body === 'object') {
+            if (body.message) console.error(`[5xx] ${req.method} ${req.originalUrl}: ${body.message}`);
+            return json({ success: false, message: 'Something went wrong on our side. Please try again.' });
+        }
+        return json(body);
+    };
+    next();
+});
 
-const { getStats } = require('./src/utils/cache');
+// Serve legacy static uploads (new files are stored in the database)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { dotfiles: 'deny', index: false }));
+
+// Abuse protection. Limits are per client IP and generous enough for a campus network
+// where many students share one public address.
+app.use('/api', rateLimit({ name: 'api', max: 3000, windowSec: 15 * 60 }));
+app.use('/api/auth/login', rateLimit({ name: 'login-ip', max: 60, windowSec: 15 * 60,
+    message: 'Too many sign-in attempts from this network. Please wait 15 minutes.' }));
+app.use(['/api/auth/register', '/api/auth/resend-otp', '/api/auth/forgot-password'],
+    rateLimit({ name: 'mail', max: 20, windowSec: 60 * 60,
+        message: 'Too many requests. Please wait a while before trying again.' }));
+app.use('/api/auth/verify-otp', rateLimit({ name: 'otp-ip', max: 30, windowSec: 15 * 60 }));
+app.use('/api/auth/reset-password', rateLimit({ name: 'reset', max: 20, windowSec: 15 * 60 }));
 
 // Health check
 app.get('/api/health', async (req, res) => {
@@ -115,22 +149,20 @@ app.get('/api/health', async (req, res) => {
                 dbStatus = 'Connected';
             }
         } catch (dbErr) {
-            dbStatus = `Uninitialized: ${dbErr.message}`;
+            dbStatus = 'Unavailable';
         }
 
         res.status(200).json({
             success: true,
             message: 'SOEIT Achievements Portal API is running',
             database: `Turso (LibSQL) - ${dbStatus}`,
-            cache: typeof getStats === 'function' ? getStats() : 'N/A',
-            version: '2.0.1',
+            version: '2.1.0',
             timestamp: new Date().toISOString(),
         });
     } catch (err) {
         res.status(503).json({
             success: false,
             message: 'API is running but encountered a critical error',
-            error: err.message,
             timestamp: new Date().toISOString(),
         });
     }
@@ -152,7 +184,7 @@ app.use('/api/badges', badgeRoutes);
 
 // 404 handler
 app.use((req, res) => {
-    res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found` });
+    res.status(404).json({ success: false, message: 'Route not found' });
 });
 
 // Error handler (must be last)
@@ -187,6 +219,7 @@ const startServer = async () => {
     }
 };
 
-startServer();
+// Started directly (`node server.js` on Render); tests import the app without listening.
+if (require.main === module) startServer();
 
 module.exports = app;

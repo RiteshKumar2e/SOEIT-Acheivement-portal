@@ -39,3 +39,6 @@ Thumbs.db
 coverage/
 .cache/
 mongodb-binaries/
+
+# Local knowledge graph (graphify)
+graphify-out/

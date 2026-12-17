@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { validateBody } = require('../../utils/security');
 const { 
     addCourse, 
     getMyCourses, 
@@ -18,13 +19,13 @@ const { cacheMiddleware } = require('../../utils/cache');
 router.use(protect);
 
 // Assignment Routes
-router.post('/assignments', authorize('admin', 'faculty'), assignCourse);
+router.post('/assignments', authorize('admin', 'faculty'), validateBody({ links: ['courseLink'], limits: { courseName: 200, subject: 200, description: 5000, department: 80, semester: 10 } }), assignCourse);
 router.get('/assignments', authorize('admin', 'faculty'), getAssignedCourses);
 router.get('/assignments/my', authorize('student'), getMyAssignedCourses);
 router.delete('/assignments/:id', authorize('admin', 'faculty'), deleteAssignment);
 
 // Student Routes
-router.post('/', authorize('student'), addCourse);
+router.post('/', authorize('student'), validateBody({ links: ['courseLink'], limits: { courseName: 200, platform: 100, category: 100, skillsToBeLearnt: 1000, status: 40 } }), addCourse);
 router.get('/my', authorize('student'), cacheMiddleware(60), getMyCourses);
 router.put('/:id/progress', authorize('student'), updateProgress);
 router.post('/:id/sync', authorize('student'), syncCourse);

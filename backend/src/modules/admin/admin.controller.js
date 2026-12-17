@@ -1,3 +1,9 @@
+const { escapeHtml, clampInt } = require('../../utils/security');
+
+// Sensitive administrative actions are written to the server log (ids only, no personal data).
+const audit = (req, action, details) =>
+    console.log(`[AUDIT] ${new Date().toISOString()} user=${req.user.id} role=${req.user.role} action=${action} ${JSON.stringify(details)}`);
+
 const Achievement = require('../../modules/achievement/achievement.model');
 const User = require('../../modules/user/user.model');
 const Verification = require('../../modules/achievement/verification.model');
@@ -93,8 +99,10 @@ exports.getPendingAchievements = async (req, res, next) => {
         });
         const total = Number(countRes.rows[0]?.cnt || 0);
 
+        const limitNum = clampInt(limit, 5000, 1, 5000);
+        const pageNum = clampInt(page, 1, 1, 100000);
         sql += ` ORDER BY a.created_at DESC LIMIT ? OFFSET ?`;
-        args.push(parseInt(limit), (page - 1) * parseInt(limit));
+        args.push(limitNum, (pageNum - 1) * limitNum);
 
         const res2 = await db.execute({ sql, args });
 
@@ -117,7 +125,7 @@ exports.getPendingAchievements = async (req, res, next) => {
             },
         }));
 
-        res.status(200).json({ success: true, total, page: parseInt(page), pages: Math.ceil(total / limit), data });
+        res.status(200).json({ success: true, total, page: pageNum, pages: Math.ceil(total / limitNum), data });
     } catch (error) {
         next(error);
     }
@@ -131,11 +139,18 @@ exports.verifyAchievement = async (req, res, next) => {
         if (!['approved', 'rejected'].includes(action)) {
             return res.status(400).json({ success: false, message: 'Action must be approved or rejected' });
         }
+        if (remarks !== undefined && remarks !== null && (typeof remarks !== 'string' || remarks.length > 1000)) {
+            return res.status(400).json({ success: false, message: 'Remarks must be text of at most 1000 characters' });
+        }
+        if (action === 'rejected' && !String(remarks || '').trim()) {
+            return res.status(400).json({ success: false, message: 'Please give a reason for rejecting' });
+        }
 
         const achievement = await Achievement.findById(req.params.id);
         if (!achievement) return res.status(404).json({ success: false, message: 'Achievement not found' });
 
         const previousStatus = achievement.status;
+        audit(req, 'verify-achievement', { achievementId: achievement.id, from: previousStatus, to: action });
 
         await Achievement.findByIdAndUpdate(req.params.id, {
             status: action,
@@ -171,14 +186,14 @@ exports.verifyAchievement = async (req, res, next) => {
             const isApproved = action === 'approved';
 
             const html = getEmailTemplate({
-                title: `Achievement Registry Update: ${updated.title}`,
+                title: `Achievement Registry Update: ${escapeHtml(updated.title)}`,
                 content: `
-                    <h1 class="h1">Hello ${updated.student.name},</h1>
-                    <p class="p">Your achievement record <strong>"${updated.title}"</strong> has been reviewed by the faculty administration.</p>
+                    <h1 class="h1">Hello ${escapeHtml(updated.student.name)},</h1>
+                    <p class="p">Your achievement record <strong>"${escapeHtml(updated.title)}"</strong> has been reviewed by the faculty administration.</p>
                     
                     <div style="margin: 25px 0; padding: 20px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;">
                          <div style="font-weight: 700; color: #0f172a; margin-bottom: 5px;">Record Title</div>
-                         <div style="font-size: 18px; color: #002147; font-weight: 800; margin-bottom: 15px;">${updated.title}</div>
+                         <div style="font-size: 18px; color: #002147; font-weight: 800; margin-bottom: 15px;">${escapeHtml(updated.title)}</div>
                          
                          <div style="font-weight: 700; color: #0f172a; margin-bottom: 5px;">Action Taken</div>
                          <span class="badge ${isApproved ? 'badge-success' : 'badge-error'}">${action.toUpperCase()}</span>
@@ -189,7 +204,7 @@ exports.verifyAchievement = async (req, res, next) => {
                         ${remarks ? `
                             <div style="padding: 15px; border-left: 4px solid #22c55e; background: #f0fdf4; margin: 20px 0;">
                                 <strong style="display: block; font-size: 12px; text-transform: uppercase; color: #166534; margin-bottom: 4px;">Faculty Remarks:</strong>
-                                <span style="color: #334155; font-style: italic;">"${remarks}"</span>
+                                <span style="color: #334155; font-style: italic;">"${escapeHtml(remarks)}"</span>
                             </div>
                         ` : ''}
                     ` : `
@@ -197,7 +212,7 @@ exports.verifyAchievement = async (req, res, next) => {
                         ${remarks ? `
                             <div style="padding: 15px; border-left: 4px solid #ef4444; background: #fef2f2; margin: 20px 0;">
                                 <strong style="display: block; font-size: 12px; text-transform: uppercase; color: #991b1b; margin-bottom: 4px;">Review Feedback:</strong>
-                                <span style="color: #334155; font-style: italic;">"${remarks}"</span>
+                                <span style="color: #334155; font-style: italic;">"${escapeHtml(remarks)}"</span>
                             </div>
                         ` : ''}
                         <p class="p">Please review the feedback above and resubmit with the necessary corrections or documentation if applicable.</p>
@@ -214,7 +229,7 @@ exports.verifyAchievement = async (req, res, next) => {
                 await sendEmail({
                     to: updated.student.email,
                     subject: `Achievement Registry Update: ${updated.title}`,
-                    message: `Hi ${updated.student.name}, your achievement "${updated.title}" has been ${action}.`,
+                    message: `Hi ${escapeHtml(updated.student.name)}, your achievement "${updated.title}" has been ${action}.`,
                     html
                 });
             } catch (emailError) {
@@ -273,8 +288,10 @@ exports.getAllAchievements = async (req, res, next) => {
         });
         const total = Number(countRes.rows[0]?.cnt || 0);
 
+        const limitNum = clampInt(limit, 5000, 1, 5000);
+        const pageNum = clampInt(page, 1, 1, 100000);
         sql += ` ORDER BY a.created_at DESC LIMIT ? OFFSET ?`;
-        args.push(parseInt(limit), (page - 1) * parseInt(limit));
+        args.push(limitNum, (pageNum - 1) * limitNum);
 
         const res2 = await db.execute({ sql, args });
 
@@ -296,7 +313,7 @@ exports.getAllAchievements = async (req, res, next) => {
             },
         }));
 
-        res.status(200).json({ success: true, total, page: parseInt(page), pages: Math.ceil(total / limit), data });
+        res.status(200).json({ success: true, total, page: pageNum, pages: Math.ceil(total / limitNum), data });
     } catch (error) {
         next(error);
     }
@@ -307,8 +324,8 @@ exports.getAllAchievements = async (req, res, next) => {
 exports.getStudents = async (req, res, next) => {
     try {
         const { page = 1, limit = 5000, department, search, batch, semester, section } = req.query;
-        const pageNum = Math.max(1, parseInt(page) || 1);
-        const limitNum = Math.max(1, parseInt(limit) || 5000);
+        const pageNum = clampInt(page, 1, 1, 100000);
+        const limitNum = clampInt(limit, 5000, 1, 5000);
 
         const query = { role: 'student', isActive: true };
         if (department) query.department = department;
@@ -325,21 +342,35 @@ exports.getStudents = async (req, res, next) => {
         const total = await User.countDocuments(query);
         const students = await User.find(query).sort({ name: 1 }).skip((pageNum - 1) * limitNum).limit(limitNum);
 
-        // Attach achievement counts
-        const enriched = await Promise.all(students.map(async (student) => {
-            const [total, approved, pending] = await Promise.all([
-                Achievement.countDocuments({ studentId: student.id }),
-                Achievement.countDocuments({ studentId: student.id, status: 'approved' }),
-                Achievement.countDocuments({ studentId: student.id, status: 'pending' }),
-            ]);
-            const pointsRes = await Achievement.aggregate([
-                { $match: { studentId: student.id, status: 'approved' } },
-                { $group: { _id: null, total: { $sum: '$points' } } },
-            ]);
+        // Achievement counts for the whole page in ONE query (previously 4 queries per student).
+        const countsById = new Map();
+        if (students.length) {
+            const ids = students.map((st) => st.id);
+            const placeholders = ids.map(() => '?').join(',');
+            const countsRes = await getDb().execute({
+                sql: `SELECT student_id,
+                             COUNT(*) AS total,
+                             SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
+                             SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                             SUM(CASE WHEN status = 'approved' THEN COALESCE(points, 0) ELSE 0 END) AS points
+                      FROM achievements WHERE student_id IN (${placeholders}) GROUP BY student_id`,
+                args: ids,
+            });
+            for (const r of countsRes.rows) countsById.set(r.student_id, r);
+        }
+        const enriched = students.map((student) => {
+            const c = countsById.get(student.id);
             const s = student.toObject ? student.toObject() : { ...student };
-            delete s.password;
-            return { ...s, achievementCounts: { total, approved, pending, points: pointsRes[0]?.total || 0 } };
-        }));
+            return {
+                ...s,
+                achievementCounts: {
+                    total: Number(c?.total || 0),
+                    approved: Number(c?.approved || 0),
+                    pending: Number(c?.pending || 0),
+                    points: Number(c?.points || 0),
+                },
+            };
+        });
 
         res.status(200).json({ success: true, total, page: pageNum, pages: Math.ceil(total / limitNum), data: enriched });
     } catch (error) {
@@ -408,15 +439,30 @@ exports.manageUser = async (req, res, next) => {
     try {
         const { isActive, role } = req.body;
         const updates = {};
-        if (isActive !== undefined) {
-            updates.isActive = isActive;
-            // Activating an account also marks it approved (used for pending faculty sign-ups).
-            if (isActive) updates.isVerified = true;
+
+        if (req.params.id === req.user.id) {
+            // An admin locking themselves out (or dropping their own role) is never intended.
+            return res.status(400).json({ success: false, message: 'You cannot change your own account status or role' });
         }
-        if (role && req.user.role === 'admin') updates.role = role;
+        if (isActive !== undefined) {
+            const active = isActive === true || isActive === 'true' || isActive === 1 || isActive === '1';
+            updates.isActive = active;
+            // Activating an account also marks it approved (used for pending faculty sign-ups).
+            if (active) updates.isVerified = true;
+        }
+        if (role !== undefined) {
+            if (!['student', 'faculty', 'admin'].includes(role)) {
+                return res.status(400).json({ success: false, message: 'Role must be student, faculty or admin' });
+            }
+            updates.role = role;
+        }
+        if (!Object.keys(updates).length) {
+            return res.status(400).json({ success: false, message: 'Nothing to update' });
+        }
 
         const user = await User.findByIdAndUpdate(req.params.id, updates, { new: true });
         if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+        audit(req, 'manage-user', { target: req.params.id, ...updates });
 
         const userObj = user.toObject ? user.toObject() : { ...user };
         delete userObj.password;
@@ -435,11 +481,25 @@ exports.manageUser = async (req, res, next) => {
 // @route   DELETE /api/admin/users
 exports.deleteUsers = async (req, res, next) => {
     try {
-        const { ids } = req.body;
-        if (!ids || !Array.isArray(ids)) return res.status(400).json({ success: false, message: 'Invalid identifiers provided' });
+        const { ids } = req.body || {};
+        if (!Array.isArray(ids) || ids.length === 0 || ids.length > 500 ||
+            !ids.every((id) => typeof id === 'string' && id.length > 0 && id.length <= 64)) {
+            return res.status(400).json({ success: false, message: 'Invalid identifiers provided' });
+        }
+        // Defence in depth: the route is admin-only as well.
+        if (req.user.role !== 'admin') {
+            return res.status(403).json({ success: false, message: 'Only administrators can delete accounts' });
+        }
+        if (ids.includes(req.user.id)) {
+            return res.status(400).json({ success: false, message: 'You cannot delete your own account' });
+        }
 
-        await User.deleteMany(ids);
-        res.status(200).json({ success: true, message: `${ids.length} scholar records purged from registry` });
+        const unique = [...new Set(ids)];
+        audit(req, 'delete-users', { count: unique.length, ids: unique });
+        await User.deleteMany(unique);
+        clearCache('/api/admin');
+        clearCache('/api/achievements/public-students');
+        res.status(200).json({ success: true, message: `${unique.length} scholar records purged from registry` });
     } catch (error) {
         next(error);
     }

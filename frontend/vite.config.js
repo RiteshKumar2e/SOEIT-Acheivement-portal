@@ -25,9 +25,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // Only libraries every page needs share a chunk. jspdf/xlsx (exports) stay in the lazy
+        // admin pages that import them, so public pages never download them.
         manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom', 'axios'],
-          utils: ['jspdf', 'xlsx', 'react-hot-toast'],
+          vendor: ['react', 'react-dom', 'react-router-dom', 'axios', 'react-hot-toast'],
         },
       },
     },

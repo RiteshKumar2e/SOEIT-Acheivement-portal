@@ -142,6 +142,14 @@ exports.awardWeeklyBadges = async (req, res) => {
 exports.getStudentBadges = async (req, res) => {
     try {
         const { studentId } = req.params;
+        // Signed-out visitors only see badges of students who made their portfolio public.
+        if (!req.user) {
+            const r = await getDb().execute({
+                sql: `SELECT 1 FROM users WHERE id = ? AND role = 'student' AND is_active = 1 AND profile_public = 1`,
+                args: [studentId],
+            });
+            if (!r.rows.length) return res.status(200).json({ success: true, data: [] });
+        }
         const badges = await Badge.findByStudent(studentId);
         res.status(200).json({ success: true, data: badges });
     } catch (error) {
@@ -155,6 +163,8 @@ exports.getWeeklyLeaderboard = async (req, res) => {
         
         // ✅ FIXED: Always fetch from ACHIEVEMENTS table (real source of truth)
         // Don't rely on stale badges table - calculate fresh totals
+        // Signed-in users see the whole institutional leaderboard; the public only sees students who opted in.
+        const publicOnly = req.user ? '' : 'AND u.profile_public = 1';
         const leaderboardRes = await db.execute(`
             SELECT 
                 u.id,
@@ -167,6 +177,7 @@ exports.getWeeklyLeaderboard = async (req, res) => {
             JOIN users u ON a.student_id = u.id
             WHERE a.status = 'approved'
             AND a.points > 0
+            AND u.role = 'student' AND u.is_active = 1 ${publicOnly}
             GROUP BY u.id, u.name, u.profile_image, u.department
             HAVING SUM(a.points) >= 50
             ORDER BY SUM(a.points) DESC, u.name ASC
