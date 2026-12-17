@@ -230,13 +230,15 @@ const testimonials = [
     { quote: "We are documenting a revolution in engineering education, one verified achievement at a time.", author: "Principal SOEIT", role: "NAAC A Accredited University", initial: "P" }
 ];
 
+// Campus photos (750x500) from the CollegeBatch gallery. The old arkajainuniversity.ac.in
+// links return 403 when loaded from another site, so they no longer show.
 const heroImages = [
-    "https://arkajainuniversity.ac.in/wp-content/uploads/2023/01/1-2.jpg",
-    "https://arkajainuniversity.ac.in/wp-content/uploads/2023/05/9-3.jpg",
-    "https://arkajainuniversity.ac.in/wp-content/uploads/2022/10/11.jpg",
-    "https://arkajainuniversity.ac.in/wp-content/uploads/2022/10/13.jpg",
-    "https://arkajainuniversity.ac.in/wp-content/uploads/2020/11/8-5.jpg",
-    "https://arkajainuniversity.ac.in/wp-content/uploads/2022/05/9-2.jpg"
+    "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355561.webp", // main gate
+    "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355564.webp", // main building
+    "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355565.webp", // campus lawn
+    "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355563.webp", // academic blocks
+    "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355573.webp", // seminar hall
+    "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355583.webp"  // library
 ];
 
 const LandingPage = () => {
@@ -265,7 +267,7 @@ const LandingPage = () => {
                     const { authAPI } = await import('../../services/api');
                     authAPI.getProfile().catch(() => { });
                 }
-            } catch (e) { /* ignore silently */ }
+            } catch { /* ignore silently */ }
         };
         checkAuth();
     }, []);
@@ -276,11 +278,9 @@ const LandingPage = () => {
 
     // Gazette Daily Rotation Logic
     const [currentSet, setCurrentSet] = useState([]);
-    const [dayNum, setDayNum] = useState(1);
 
     useEffect(() => {
         const dayIdx = new Date().getDay(); // 0 (Sun) to 6 (Sat)
-        setDayNum(dayIdx + 1);
         const setOf20 = testimonials.slice(dayIdx * 20, (dayIdx + 1) * 20);
         setCurrentSet(setOf20);
     }, []);
@@ -361,7 +361,7 @@ const LandingPage = () => {
                                     <img
                                         key={idx}
                                         src={img}
-                                        alt={`University Preview ${idx + 1}`}
+                                        alt={`Arka Jain University campus, photo ${idx + 1}`}
                                         className={`hero-main-img ${currentImg === idx ? 'active' : ''}`}
                                     />
                                 ))}
@@ -661,11 +661,11 @@ const LandingPage = () => {
                         {/* Badge Carousel - Horizontal Line */}
                         <div className="achievement-badges-carousel">
                             {[
-                                { url: '/badge.png', label: 'Achievement' },
-                                { url: '/education.png', label: 'Education' },
-                                { url: '/hackathon.png', label: 'Hackathon' },
-                                { url: '/technical.png', label: 'Technical' },
-                                { url: '/workshop.png', label: 'Workshop' }
+                                { url: '/badge.webp', label: 'Achievement' },
+                                { url: '/education.webp', label: 'Education' },
+                                { url: '/hackathon.webp', label: 'Hackathon' },
+                                { url: '/technical.webp', label: 'Technical' },
+                                { url: '/workshop.webp', label: 'Workshop' }
                             ].map((badge, idx) => (
                                 <div key={idx} className="achievement-badge-item">
                                     <img

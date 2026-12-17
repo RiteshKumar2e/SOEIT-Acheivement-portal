@@ -7,6 +7,7 @@ import DashboardLayout from './components/common/DashboardLayout';
 import ScrollToTop from './components/common/ScrollToTop';
 import ScrollToTopButton from './components/common/ScrollToTopButton';
 import CookieConsent from './components/common/CookieConsent';
+import PageTitle from './components/common/PageTitle';
 
 // Loading Component
 const PageLoader = () => null;
@@ -67,6 +68,7 @@ function App() {
   return (
     <AuthProvider>
       <ScrollToTop />
+      <PageTitle />
       <ScrollToTopButton />
       <CookieConsent />
       <Toaster

@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Private, login-only areas
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /faculty
+Disallow: /profile
+Disallow: /achievements
+Disallow: /courses
+Disallow: /internships
+Disallow: /internship-opportunities
+Disallow: /hackathons
+Disallow: /projects
+Disallow: /events
+Disallow: /reset-password
+
+Sitemap: https://soeit-acheivement-portal.vercel.app/sitemap.xml
