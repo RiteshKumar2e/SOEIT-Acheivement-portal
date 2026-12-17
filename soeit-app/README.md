@@ -95,9 +95,19 @@ If Gradle cannot find the SDK, create `local.properties` with the line `sdk.dir=
 The release build is shrunk and optimised. It is signed with your computer's debug key, which is enough to install it by hand. To publish on the Play Store, add your own signing key; no key is kept in this repository.
 
 ### Install on a phone
-1. Copy `app-release.apk` to the phone, or download it from the GitHub release.
+1. Tap **Download for Android (APK)** on the portal's home page, or copy `app-release.apk` to the phone.
 2. Open the file and allow installing apps from that source when Android asks.
 3. If the old Expo app is installed, uninstall it first. Both apps use the package name `com.soeitdeveloper.soeitapp`, but they are signed with different keys.
+
+### Publishing a release
+The website's download button points to
+`https://github.com/RiteshKumar2e/SOEIT-Acheivement-portal/releases/latest/download/SOEIT-Portal.apk`,
+so every GitHub release must attach the APK under exactly that name, `SOEIT-Portal.apk`:
+
+```bash
+cp app/build/outputs/apk/release/app-release.apk SOEIT-Portal.apk
+gh release create v2.0.0 SOEIT-Portal.apk --title "SOEIT Portal v2.0.0"
+```
 
 ---
 

@@ -2434,6 +2434,7 @@ a.quick-card:focus-visible { outline: 3px solid #b38b1a; outline-offset: 2px; }
     color: #e2e8f0;
     font-size: 0.78rem;
     font-weight: 600;
+    text-align: left;
 }
 .app-phone-stat svg { color: #f4c430; flex: none; }
 @media (max-width: 900px) {
