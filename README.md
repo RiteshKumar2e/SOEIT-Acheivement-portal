@@ -129,8 +129,12 @@ The portal is built on a **full-stack modern architecture** (REVN Stack + React 
 
 
 
-## 🆕 Recent Updates (April 2026)
+## 🆕 Recent Updates
 
+### June 2026
+- 🔐 **Forgot-Password Fix** — Reset tokens are now saved with a targeted `saveResetToken()` update instead of a full-row `save()`, so a partially fetched user record can no longer overwrite other profile fields during a password reset request.
+
+### April 2026
 - 🏅 **Weekly Badge Engine** — Automated badge assignment (Platinum to Bronze) via `node-cron`.
 - 📊 **Enhanced Analytics** — New faculty dashboard with real-time participation graphs.
 - 📧 **Brevo Email Integration** — High-reliability transactional emails with custom brand templates.
@@ -238,4 +242,4 @@ This project is licensed under the **ISC License**.
 **🎓 Designed & Engineered for the School of Engineering & IT**
 *Arka Jain University — Pioneering Technical Education & Student Success*
 
-**Last Updated:** April 24, 2026 | **Version:** 2.1.0
+**Last Updated:** June 15, 2026 | **Version:** 2.1.1
