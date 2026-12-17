@@ -2259,3 +2259,14 @@ a.quick-card:focus-visible { outline: 3px solid #b38b1a; outline-offset: 2px; }
     .hero-container { padding-bottom: 0; }
     .hero-img-indicators { bottom: 18px; }
 }
+/* index.css forces .hero-section to fill the whole screen; the landing hero sizes to its content */
+.hero-section {
+    min-height: 0;
+    display: block;
+}
+@media (min-width: 1025px) {
+    .hero-section { padding-top: 112px; padding-bottom: 3rem; }
+    .hero-main-img-slider { aspect-ratio: 16 / 11; }
+}
+/* The 620px base height on .hero-collage came after the mobile override, leaving a big gap on phones */
+.hero-collage { min-height: 0; }

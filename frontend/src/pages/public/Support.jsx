@@ -53,7 +53,7 @@ const Support = () => {
                                 Questions about achievement categories or verification criteria? Reach out to your Faculty Coordinator.
                             </p>
                             <Link to="/contact" className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem'}}>
-                                Contact the SOEIT Office <ArrowRight size={16} />
+                                Contact SOEIT Office <ArrowRight size={16} style={{ flexShrink: 0 }} />
                             </Link>
                         </div>
 
