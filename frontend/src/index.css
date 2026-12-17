@@ -2225,3 +2225,25 @@ textarea.form-control,
 textarea::placeholder {
   font-family: inherit;
 }
+
+/* Official university logo on sign-in pages */
+.auth-header.auth-header-logo {
+    display: flex;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center;
+    gap: 0.75rem;
+}
+.auth-university-logo {
+    display: block;
+    width: min(360px, 82vw);
+    height: auto;
+}
+.auth-header-logo .auth-naac-badge {
+    background: #002147;
+}
+.auth-university-logo {
+    background: #fff;
+    border-radius: 12px;
+    padding: 6px 10px;
+}

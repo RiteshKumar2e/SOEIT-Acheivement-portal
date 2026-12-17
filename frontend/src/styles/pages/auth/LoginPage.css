@@ -339,10 +339,8 @@
     }
 }
 .login-reason {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    display: block;
+    line-height: 1.5;
     margin-bottom: 1.25rem;
     padding: 0.7rem 0.9rem;
     border: 1px solid #e8d28a;
@@ -353,3 +351,4 @@
     font-size: 0.85rem;
 }
 .login-reason a { color: #002147; font-weight: 700; }
+.login-reason svg { vertical-align: -2px; margin-right: 0.3rem; }

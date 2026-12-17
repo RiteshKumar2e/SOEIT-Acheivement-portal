@@ -28,6 +28,7 @@ import { AJU25_F } from '../../data/aju25/aju25_f';
 import { AJU25_IBM } from '../../data/aju25/aju25_ibm';
 import { AJU25_EEE } from '../../data/aju25/aju25_eee';
 import { AJU25_ME } from '../../data/aju25/aju25_me';
+import UniversityLogo from '../../components/common/UniversityLogo';
 
 const AJU_STUDENTS_LIST = [
     ...AJU23_IBM, ...AJU23_C, ...AJU23_D, ...AJU23_EEE, ...AJU23_ME,
@@ -39,22 +40,7 @@ const AJU_STUDENTS_LIST = [
 // O(1) Lookup Map for high-speed auto-fill performance
 const AJU_STUDENTS_MAP = new Map(AJU_STUDENTS_LIST.map(s => [s.enrollmentNo.toUpperCase(), s]));
 
-const UniversityHeader = () => (
-    <div className="auth-header">
-        <div className="auth-logo-group">
-            <div className="auth-logo">AJU</div>
-            <div className="auth-divider" />
-            <div className="auth-title-column">
-                <div className="auth-university-name">
-                    <span className="auth-name-primary">ARKA JAIN</span><br />
-                    <span className="auth-name-secondary">UNIVERSITY</span>
-                </div>
-                <div className="auth-location">Jharkhand</div>
-            </div>
-        </div>
-        <div className="auth-naac-badge">NAAC GRADE A</div>
-    </div>
-);
+const UniversityHeader = () => <UniversityLogo />;
 
 const DEPARTMENTS = {
     'B.Tech': ['CSE', 'AIDS (IBM)', 'AIML', 'ME', 'EEE', 'DS', 'IOT'],

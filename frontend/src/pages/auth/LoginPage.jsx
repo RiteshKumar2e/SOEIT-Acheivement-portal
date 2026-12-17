@@ -5,23 +5,9 @@ import { useAuth } from '../../context/AuthContext';
 import { Mail, Lock, Eye, EyeOff, RefreshCw, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import CaptchaCanvas from '../../components/common/CaptchaCanvas';
+import UniversityLogo from '../../components/common/UniversityLogo';
 
-const UniversityHeader = () => (
-    <div className="auth-header">
-        <div className="auth-logo-group">
-            <div className="auth-logo">AJU</div>
-            <div className="auth-divider" />
-            <div className="auth-title-column">
-                <div className="auth-university-name">
-                    <span className="auth-name-primary">ARKA JAIN</span><br />
-                    <span className="auth-name-secondary">UNIVERSITY</span>
-                </div>
-                <div className="auth-location">Jharkhand</div>
-            </div>
-        </div>
-        <div className="auth-naac-badge">NAAC GRADE A</div>
-    </div>
-);
+const UniversityHeader = () => <UniversityLogo />;
 
 const LoginPage = () => {
     const { login } = useAuth();
