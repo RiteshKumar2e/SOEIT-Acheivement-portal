@@ -3,6 +3,7 @@ import '../../styles/pages/public/LandingPage.css';
 import { Link } from 'react-router-dom';
 import PublicNavbar from '../../components/common/PublicNavbar';
 import Footer from '../../components/common/Footer';
+import { hackathonAPI } from '../../services/api';
 import ScrollToTopButton from '../../components/common/ScrollToTopButton';
 import {
     Trophy, Shield, BarChart3, CircleCheck,
@@ -19,40 +20,6 @@ const quickLinks = [
     { title: 'Practice', icon: Code, color: '#003366' },
 ];
 
-const liveChallenges = [
-    {
-        title: 'Smart India Hackathon 2026',
-        type: 'SIH | Govt of India',
-        img: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&q=80&w=800',
-        prize: '₹1,00,000 Per Theme',
-        stats: { students: '25k+', days: 'Aug – Sept 2026' },
-        badge: 'Premier'
-    },
-    {
-        title: 'Google Solution Challenge 2026',
-        type: 'GDSC | Global',
-        img: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800',
-        prize: '$12,000 + Mentorship',
-        stats: { students: '15k+', days: 'Jan – Mar 2026' },
-        badge: 'Elite'
-    },
-    {
-        title: 'HackWithInfy 2026',
-        type: 'Infosys | National',
-        img: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&q=80&w=800',
-        prize: '₹2,00,000 + Pre-Placement',
-        stats: { students: '18k+', days: 'Apr – June 2026' },
-        badge: 'Top Tier'
-    },
-    {
-        title: 'Amazon ML Challenge 2026',
-        type: 'Machine Learning | Amazon',
-        img: 'https://images.unsplash.com/photo-1527474305487-b87b222841cc?auto=format&fit=crop&q=80&w=800',
-        prize: '₹10L + PPO Opportunities',
-        stats: { students: '12k+', days: 'July – Aug 2026' },
-        badge: 'High Impact'
-    },
-];
 
 
 const faqs = [
@@ -74,6 +41,9 @@ const faqs = [
     }
 ];
 
+
+// Campus photos (750x500) from the CollegeBatch gallery. The old arkajainuniversity.ac.in
+// links return 403 when loaded from another site, so they no longer show.
 const testimonials = [
     // Day 0: Sunday (Index 0-19)
     { quote: "The ability to track every technical milestone in a centralized repository has revolutionized how we prepare for accreditation and showcase our students' true potential.", author: "Dean's Office", role: "School of Engineering & IT", initial: "D" },
@@ -230,8 +200,6 @@ const testimonials = [
     { quote: "We are documenting a revolution in engineering education, one verified achievement at a time.", author: "Principal SOEIT", role: "NAAC A Accredited University", initial: "P" }
 ];
 
-// Campus photos (750x500) from the CollegeBatch gallery. The old arkajainuniversity.ac.in
-// links return 403 when loaded from another site, so they no longer show.
 const heroImages = [
     "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355561.webp", // main gate
     "https://www.collegebatch.com/static/clg-gallery/arka-jain-university-jamshedpur-355564.webp", // main building
@@ -285,7 +253,7 @@ const LandingPage = () => {
         setCurrentSet(setOf20);
     }, []);
 
-    // Randomly rotate testimonials within the daily set every 4s
+    // Randomly rotate testimonials within the daily set every 8s
     useEffect(() => {
         if (isPaused || currentSet.length === 0) return;
         const timer = setInterval(() => {
@@ -294,9 +262,19 @@ const LandingPage = () => {
                 nextIdx = Math.floor(Math.random() * currentSet.length);
             } while (nextIdx === activeTestimonial && currentSet.length > 1);
             setActiveTestimonial(nextIdx);
-        }, 1000);
+        }, 8000);
         return () => clearInterval(timer);
     }, [isPaused, activeTestimonial, currentSet]);
+
+    // Open competitions (deadline not passed) managed by admins in Hackathon Monitoring
+    const [competitions, setCompetitions] = useState([]);
+    useEffect(() => {
+        let cancelled = false;
+        hackathonAPI.getUpcoming({ limit: 4 })
+            .then((res) => { if (!cancelled) setCompetitions(res.data.data || []); })
+            .catch(() => { if (!cancelled) setCompetitions([]); });
+        return () => { cancelled = true; };
+    }, []);
 
     return (
         <div className="landing-page">
@@ -332,21 +310,9 @@ const LandingPage = () => {
                             </Link>
                         </div>
 
-                        <div className="mt-10 flex items-center gap-6">
-                            <div className="flex -space-x-3">
-                                {[1, 2, 3, 4].map((i) => (
-                                    <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-gray-200 overflow-hidden">
-                                        <img src={`https://i.pravatar.cc/100?img=${i + 15}`} alt="User" />
-                                    </div>
-                                ))}
-                                <div className="w-10 h-10 rounded-full border-2 border-white badge-gold flex items-center justify-center text-[10px] font-bold">
-                                    +5k
-                                </div>
-                            </div>
-                            <div className="text-sm font-medium text-gray-500">
-                                <span className="text-gray-900 font-bold">7,000+</span> Enrolled Students
-                            </div>
-                        </div>
+                        <p className="hero-stat-note">
+                            <strong>7,000+</strong> students across Arka Jain University
+                        </p>
                     </div>
 
                     <div className="hero-visual">
@@ -413,25 +379,25 @@ const LandingPage = () => {
 
             <section className="marquee-container">
                 <div className="marquee-content">
-                    {/* Real ARKA JAIN University Data 2024-25 */}
+                    {/* University-wide Arka Jain University figures (2024-25), not portal usage */}
                     <div className="marquee-item">
                         <span className="marquee-val">2800+</span>
-                        <span className="marquee-label">PLACEMENTS TO DATE</span>
+                        <span className="marquee-label">AJU PLACEMENTS TO DATE</span>
                         <Briefcase size={16} />
                     </div>
                     <div className="marquee-item">
                         <span className="marquee-val">₹23 LPA</span>
-                        <span className="marquee-label">HIGHEST PACKAGE</span>
+                        <span className="marquee-label">AJU HIGHEST PACKAGE</span>
                         <Trophy size={16} />
                     </div>
                     <div className="marquee-item">
                         <span className="marquee-val">7,000+</span>
-                        <span className="marquee-label">ENROLLED STUDENTS</span>
+                        <span className="marquee-label">STUDENTS ACROSS AJU</span>
                         <Users size={16} />
                     </div>
                     <div className="marquee-item">
                         <span className="marquee-val">500+</span>
-                        <span className="marquee-label">PLACEMENTS OFFERS (2024)</span>
+                        <span className="marquee-label">AJU PLACEMENT OFFERS (2024)</span>
                         <Award size={16} />
                     </div>
                     <div className="marquee-item">
@@ -442,56 +408,65 @@ const LandingPage = () => {
                     {/* Duplicate for seamless loop */}
                     <div className="marquee-item">
                         <span className="marquee-val">2800+</span>
-                        <span className="marquee-label">PLACEMENTS TO DATE</span>
+                        <span className="marquee-label">AJU PLACEMENTS TO DATE</span>
                         <Briefcase size={16} />
                     </div>
                     <div className="marquee-item">
                         <span className="marquee-val">₹23 LPA</span>
-                        <span className="marquee-label">HIGHEST PACKAGE</span>
+                        <span className="marquee-label">AJU HIGHEST PACKAGE</span>
                         <Trophy size={16} />
                     </div>
                     <div className="marquee-item">
                         <span className="marquee-val">7,000+</span>
-                        <span className="marquee-label">ENROLLED STUDENTS</span>
+                        <span className="marquee-label">STUDENTS ACROSS AJU</span>
                         <Users size={16} />
                     </div>
                 </div>
             </section>
 
-            {/* Live Competitions Section (Devpost Style) */}
-            <section className="py-16 bg-white">
-                <div className="container">
-                    <div className="section-header mb-8">
-                        <span className="section-tag">Ongoing Challenges</span>
-                        <h2 className="text-2xl md:text-3xl font-black text-gray-900">Explore <span className="text-brand-600">Opportunities</span></h2>
-                    </div>
+            {/* Open competitions — only shown while at least one deadline is still ahead */}
+            {competitions.length > 0 && (
+                <section className="py-16 bg-white">
+                    <div className="container">
+                        <div className="section-header mb-8">
+                            <span className="section-tag">Open competitions</span>
+                            <h2 className="text-2xl md:text-3xl font-black text-gray-900">Explore <span className="text-brand-600">Opportunities</span></h2>
+                        </div>
 
-                    <div className="flex flex-wrap justify-center gap-6 md:gap-10">
-                        {liveChallenges.map((comp, idx) => (
-                            <div key={idx} className="comp-card snap-center mb-4">
-                                <div className="comp-image">
-                                    <img src={comp.img} alt={comp.title} />
-                                    <div className="comp-badge">{comp.badge}</div>
-                                </div>
-                                <div className="comp-content">
-                                    <span className="comp-type">{comp.type}</span>
-                                    <h3 className="comp-title">{comp.title}</h3>
-                                    <div className="comp-meta">
-                                        <span><Users size={14} /> {comp.stats.students}</span>
-                                        <span><Clock size={14} /> {comp.stats.days} Left</span>
+                        <div className="flex flex-wrap justify-center gap-6 md:gap-10">
+                            {competitions.map((comp) => (
+                                <div key={comp.id} className="comp-card snap-center mb-4">
+                                    <div className="comp-image">
+                                        {comp.img ? <img src={comp.img} alt="" loading="lazy" /> : <Trophy size={36} aria-hidden="true" />}
+                                        {comp.badge && <div className="comp-badge">{comp.badge}</div>}
                                     </div>
-                                    <Link to="/register" className="btn btn-primary w-full rounded-lg bg-brand-600 border-none py-2 font-bold text-sm">Apply Now</Link>
+                                    <div className="comp-content">
+                                        <span className="comp-type">{comp.type}</span>
+                                        <h3 className="comp-title">{comp.title}</h3>
+                                        <div className="comp-meta">
+                                            {comp.participants && comp.participants !== '0' && <span><Users size={14} /> {comp.participants}</span>}
+                                            <span><Clock size={14} /> Closes {new Date(comp.closesAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                                        </div>
+                                        <a href={comp.link} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full rounded-lg bg-brand-600 border-none py-2 font-bold text-sm">
+                                            View competition
+                                        </a>
+                                    </div>
+                                    {comp.prize && (
+                                        <div className="comp-footer">
+                                            <div className="text-gray-500">Prize Pool</div>
+                                            <div className="prize-pool">{comp.prize}</div>
+                                        </div>
+                                    )}
                                 </div>
-                                <div className="comp-footer">
-                                    <div className="text-gray-500">Prize Pool</div>
-                                    <div className="prize-pool">{comp.prize}</div>
-                                </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
+            )}
 
+
+
+            {/* Questions Section */}
 
             {/* Testimonials — The SOEIT Gazette */}
             <section className="gazette-section">
@@ -585,8 +560,6 @@ const LandingPage = () => {
 
                 </div>
             </section>
-
-            {/* Questions Section */}
 
             {/* Ecosystem Section */}
             <section className="ecosystem-section py-24 bg-gray-50 border-t">

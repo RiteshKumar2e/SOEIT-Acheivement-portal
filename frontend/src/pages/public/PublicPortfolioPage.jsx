@@ -2,8 +2,9 @@ import '../../styles/pages/public/PublicPortfolioPage.css';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { achievementAPI, badgeAPI, STATIC_BASE_URL } from '../../services/api';
+import VerificationInfo from '../../components/common/VerificationInfo';
 import { useAuth } from '../../context/AuthContext';
-import { Trophy, Star, Globe, Github, Linkedin, Award, CheckCircle, Calendar, Building, Share2, ArrowLeft, Terminal, Download, Shield, FileText, File as FileIcon, ChevronDown } from 'lucide-react';
+import { Trophy, Star, Globe, Github, Linkedin, Award, CheckCircle, Calendar, Building, Share2, Terminal, Download, Shield, FileText, File as FileIcon, ChevronDown } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import JSZip from 'jszip';
@@ -170,7 +171,7 @@ const PublicPortfolioPage = () => {
                 <Shield size={64} />
             </div>
             <div style={{ maxWidth: 500 }}>
-                <h2 style={{ color: 'var(--text-primary)', fontWeight: 900, marginBottom: '0.5rem' }}>Access Synchronization Failure</h2>
+                <h2 style={{ color: 'var(--text-primary)', fontWeight: 900, marginBottom: '0.5rem' }}>{/private/i.test(error) ? 'This portfolio is private' : 'Portfolio unavailable'}</h2>
                 <p style={{ color: 'var(--text-muted)', fontWeight: 600, lineHeight: 1.6 }}>{error}</p>
             </div>
             <Link to={user?.role === 'student' ? '/dashboard' : '/'} className="btn btn-primary" style={{ fontWeight: 800, padding: '0.75rem 2rem' }}>Return to Terminal</Link>
@@ -192,12 +193,6 @@ const PublicPortfolioPage = () => {
 
     return (
         <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
-            {/* Back Button */}
-            <div style={{ position: 'fixed', top: '1.5rem', left: '1.5rem', zIndex: 100 }}>
-                <Link to="/" className="btn btn-secondary" style={{ fontWeight: 700, borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', backdropFilter: 'blur(10px)', border: '1px solid var(--border-primary)', padding: '0.6rem 1.25rem' }}>
-                    <ArrowLeft size={16} /> Back to Home
-                </Link>
-            </div>
             {/* Action buttons */}
             <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100, display: 'flex', gap: '0.75rem' }}>
                 <button className="btn btn-primary btn-sm" onClick={handleShare} style={{ backdropFilter: 'blur(10px)', fontWeight: 800 }}>
@@ -415,6 +410,7 @@ const PublicPortfolioPage = () => {
                                             {a.institution && <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><Building size={12} />{a.institution}</span>}
                                             <span style={{ marginLeft: 'auto', fontWeight: 700, color: '#f59e0b' }}>+{a.points} pts</span>
                                         </div>
+                                        <VerificationInfo achievement={a} compact />
                                     </div>
                                 </div>
                             </div>

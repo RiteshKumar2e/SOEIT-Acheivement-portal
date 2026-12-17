@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { achievementAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { Trophy, Star, Search, Users, BookOpen, ChevronRight, Award, ArrowLeft } from 'lucide-react';
+import { Trophy, Star, Search, Users, BookOpen, ChevronRight, Award } from 'lucide-react';
 import toast from 'react-hot-toast';
 import '../../styles/pages/public/PublicPortfoliosPage.css';
 
@@ -110,12 +110,6 @@ const PublicPortfoliosPage = () => {
 
     return (
         <div className="pp-page">
-            {/* Back Button */}
-            <div style={{ position: 'fixed', top: '1.5rem', left: '1.5rem', zIndex: 100 }}>
-                <Link to="/" className="btn btn-secondary" style={{ fontWeight: 700, borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', backdropFilter: 'blur(10px)', border: '1px solid var(--border-primary)', padding: '0.6rem 1.25rem' }}>
-                    <ArrowLeft size={16} /> Back to Home
-                </Link>
-            </div>
             {/* Hero */}
 
             <div className="pp-hero">

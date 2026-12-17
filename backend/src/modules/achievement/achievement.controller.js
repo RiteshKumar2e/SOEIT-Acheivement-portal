@@ -227,6 +227,15 @@ exports.getPublicPortfolio = async (req, res, next) => {
 
         if (!student) return res.status(404).json({ success: false, message: 'Student not found' });
 
+        // Public portfolios are opt-in. The owner, faculty and admins can always see it;
+        // everyone else only when the student has made it public.
+        const viewer = req.user;
+        const isOwner = viewer && viewer.id === req.params.userId;
+        const isStaff = viewer && (viewer.role === 'admin' || viewer.role === 'faculty');
+        if (!isOwner && !isStaff && !student.profilePublic) {
+            return res.status(404).json({ success: false, private: true, message: 'This portfolio is private.' });
+        }
+
         const [coursesRows, internships, projects, hackathonsExplored] = await Promise.all([
             Course.findByStudentId(req.params.userId),
             Internship.findByStudentId(req.params.userId),
@@ -253,6 +262,12 @@ exports.getPublicPortfolio = async (req, res, next) => {
         delete studentData.password;
         delete studentData.resetPasswordToken;
         delete studentData.resetPasswordExpire;
+        delete studentData.pushToken;
+        if (!isOwner && !isStaff) {
+            // Contact details are not shown to the public.
+            delete studentData.email;
+            delete studentData.phone;
+        }
 
         res.status(200).json({ success: true, student: studentData, achievements, courses: coursesRows, internships, projects, stats });
     } catch (error) {
@@ -288,6 +303,9 @@ exports.getPublicStudents = async (req, res, next) => {
             WHERE u.role = 'student' AND u.is_active = 1
         `;
         const args = [];
+
+        // Visitors who are not signed in only see students who opted in to a public profile.
+        if (!req.user) sql += ' AND u.profile_public = 1';
 
         if (department) {
             sql += ' AND u.department = ?';

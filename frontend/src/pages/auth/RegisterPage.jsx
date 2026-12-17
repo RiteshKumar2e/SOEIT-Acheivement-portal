@@ -189,8 +189,8 @@ const RegisterPage = () => {
         }
 
         if (!form.password) e.password = 'Password is required';
-        else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{6,10}$/.test(form.password)) {
-            e.password = 'Password must be 6-10 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character';
+        else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,128}$/.test(form.password)) {
+            e.password = 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character';
         }
         if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match';
 
@@ -273,8 +273,14 @@ const RegisterPage = () => {
 
         setOtpLoading(true);
         try {
-            await verifyOTP({ email: form.email, otp: otpString });
-            toast.success('Email verified! Welcome to SOEIT 🎉');
+            const data = await verifyOTP({ email: form.email, otp: otpString });
+            if (data?.pendingApproval) {
+                // Faculty accounts must be approved by an administrator before the first login.
+                toast.success(data.message, { duration: 8000 });
+                navigate('/login', { replace: true });
+                return;
+            }
+            toast.success('Email verified! Welcome to SOEIT');
             navigate('/dashboard', { replace: true });
         } catch (err) {
             toast.error(err.response?.data?.message || 'Verification failed');
@@ -450,7 +456,7 @@ const RegisterPage = () => {
                                     <input
                                         type={showPassword ? 'text' : 'password'}
                                         className={`form-control ${errors.password ? 'error' : ''}`}
-                                        placeholder="6-10 chars"
+                                        placeholder="At least 8 characters"
                                         value={form.password}
                                         onChange={e => setForm(p => ({ ...p, password: e.target.value }))}
                                     />

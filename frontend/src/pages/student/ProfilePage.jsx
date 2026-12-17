@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { authAPI } from '../../services/api';
 import { User, Mail, Phone, BookOpen, Linkedin, Github, Globe, Camera, Save, Key, Eye, EyeOff, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
+import PortfolioVisibilityToggle from '../../components/common/PortfolioVisibilityToggle';
 
 const DEPARTMENTS = {
     'B.Tech': ['CSE', 'AIDS (IBM)', 'AIML', 'ME', 'EEE'],
@@ -119,6 +120,8 @@ const ProfilePage = () => {
 
     return (
         <div className="animate-fade-in" style={{ maxWidth: '1100px', margin: '0 auto' }}>
+            {user?.role === 'student' && <PortfolioVisibilityToggle />}
+
             {/* Profile Identity Banner — Light Theme */}
             <div className="card profile-identity-banner" style={{ marginBottom: '2.5rem', background: 'linear-gradient(135deg, #f0f7ff 0%, #e8f4fd 50%, #f0f3ff 100%)', border: '1px solid var(--brand-200)', position: 'relative', overflow: 'hidden', borderRadius: '20px', boxShadow: 'var(--shadow-md)' }}>
                 {/* Subtle geometric motifs */}

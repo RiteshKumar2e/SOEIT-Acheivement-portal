@@ -408,7 +408,11 @@ exports.manageUser = async (req, res, next) => {
     try {
         const { isActive, role } = req.body;
         const updates = {};
-        if (isActive !== undefined) updates.isActive = isActive;
+        if (isActive !== undefined) {
+            updates.isActive = isActive;
+            // Activating an account also marks it approved (used for pending faculty sign-ups).
+            if (isActive) updates.isVerified = true;
+        }
         if (role && req.user.role === 'admin') updates.role = role;
 
         const user = await User.findByIdAndUpdate(req.params.id, updates, { new: true });

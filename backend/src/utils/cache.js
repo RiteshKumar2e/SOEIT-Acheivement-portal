@@ -17,7 +17,10 @@ const cacheMiddleware = (duration) => (req, res, next) => {
         return next();
     }
 
-    const key = `__express__${req.originalUrl || req.url}`;
+    // Responses can depend on who is asking (role checks, private profiles), so the viewer is part of the key.
+    // The URL stays at the front so clearCache(urlPrefix) still matches.
+    const viewer = req.user ? `${req.user.role}:${req.user.id}` : 'anon';
+    const key = `__express__${req.originalUrl || req.url}::${viewer}`;
     const cachedResponse = cache.get(key);
 
     if (cachedResponse) {
@@ -25,7 +28,8 @@ const cacheMiddleware = (duration) => (req, res, next) => {
     } else {
         res.sendResponse = res.send;
         res.send = (body) => {
-            cache.set(key, body, duration);
+            // Only successful responses are cached; errors (403, 404, 500) must not be replayed as 200s.
+            if (res.statusCode >= 200 && res.statusCode < 300) cache.set(key, body, duration);
             res.sendResponse(body);
         };
         next();

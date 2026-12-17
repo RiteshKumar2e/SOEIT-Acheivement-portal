@@ -21,7 +21,8 @@ const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
 
 const validatePassword = (password) => {
     // Allow any non-alphanumeric character as a special character
-    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{6,10}$/;
+    // At least 8 characters (max 128 to bound bcrypt work), with upper, lower, digit and special character.
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,128}$/;
     return regex.test(password);
 };
 
@@ -32,7 +33,7 @@ exports.register = async (req, res, next) => {
         const { name, email, password, department, enrollmentNo, batch, semester, section } = req.body;
 
         if (!validatePassword(password)) {
-            return res.status(400).json({ success: false, message: 'Password must be 6-10 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character' });
+            return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character' });
         }
 
         // Check duplicates
@@ -48,10 +49,8 @@ exports.register = async (req, res, next) => {
         const otpExpiry = Date.now() + 10 * 60 * 1000; // 10 minutes
 
         // Determine role and prevent public admin registration
-        let role = req.body.role || 'student';
-        if (role === 'admin') {
-            role = 'student'; // Fallback to student for safety
-        }
+        // Only students and faculty may self-register; anything else becomes a student.
+        const role = req.body.role === 'faculty' ? 'faculty' : 'student';
 
         // Store registration data in cache
         const registrationData = {
@@ -131,6 +130,15 @@ exports.verifyOTP = async (req, res, next) => {
         // Remove from cache
         cache.del(`signup_${emailLower}`);
 
+        // Faculty accounts are created inactive and must be approved by an admin before first login.
+        if (user.role === 'faculty') {
+            return res.status(201).json({
+                success: true,
+                pendingApproval: true,
+                message: 'Registration received. Your faculty account will be usable once an administrator approves it.',
+            });
+        }
+
         sendTokenResponse(user, 201, res, 'Registration successful! Welcome to SOEIT Portal.');
     } catch (error) {
         console.error('[Verify OTP Error]', error.message);
@@ -195,14 +203,24 @@ exports.login = async (req, res, next) => {
         // High-speed lookup: Fetch only auth-critical fields first
         const user = await User.findOne({
             $or: [{ email: email.toLowerCase() }, { enrollmentNo: email }],
-        }, 'id, name, email, password, role, is_active, enrollment_no');
+        }, 'id, name, email, password, role, is_active, is_verified, enrollment_no');
 
         if (!user) return res.status(401).json({ success: false, message: 'Invalid credentials' });
-        if (!user.isActive) return res.status(401).json({ success: false, message: 'Account is deactivated. Contact admin.' });
 
-        // Bcrypt comparison (CPU bound)
+        // Bcrypt comparison (CPU bound). Checked before account status so status is only shown to the owner.
         const isMatch = await user.matchPassword(password);
         if (!isMatch) return res.status(401).json({ success: false, message: 'Invalid credentials' });
+
+        if (!user.isActive) {
+            const pending = user.role === 'faculty' && !user.isVerified;
+            return res.status(403).json({
+                success: false,
+                pendingApproval: pending,
+                message: pending
+                    ? 'Your faculty account is awaiting administrator approval.'
+                    : 'Account is deactivated. Contact admin.',
+            });
+        }
 
         // Perceived O(1) performance: Background the non-critical database update
         setImmediate(() => {
@@ -235,7 +253,7 @@ exports.updateProfile = async (req, res, next) => {
             'linkedIn', 'github', 'portfolio',
             'edu10thSchool', 'edu10thYear', 'edu10thPercent',
             'edu12thSchool', 'edu12thYear', 'edu12thPercent',
-            'universityName', 'universityCgpa', 'skills'
+            'universityName', 'universityCgpa', 'skills', 'profilePublic'
         ];
         const updates = {};
         allowedFields.forEach((field) => { if (req.body[field] !== undefined) updates[field] = req.body[field]; });
@@ -251,6 +269,7 @@ exports.updateProfile = async (req, res, next) => {
         // Invalidate cache
         clearCache('/api/auth/profile');
         clearCache(`/api/achievements/portfolio/${req.user.id}`);
+        clearCache('/api/achievements/public-students');
 
         res.status(200).json({ success: true, message: 'Profile updated successfully', user });
     } catch (error) {
@@ -265,7 +284,7 @@ exports.changePassword = async (req, res, next) => {
         const { currentPassword, newPassword } = req.body;
 
         if (!validatePassword(newPassword)) {
-            return res.status(400).json({ success: false, message: 'New password must be 6-10 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character' });
+            return res.status(400).json({ success: false, message: 'New password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character' });
         }
 
         const user = await User.findById(req.user.id);
@@ -346,7 +365,7 @@ exports.resetPassword = async (req, res, next) => {
         if (!user) return res.status(400).json({ success: false, message: 'Invalid or expired reset token' });
 
         if (!validatePassword(req.body.password)) {
-            return res.status(400).json({ success: false, message: 'Password must be 6-10 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character' });
+            return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character' });
         }
 
         const hashedPassword = await bcrypt.hash(req.body.password, 8);

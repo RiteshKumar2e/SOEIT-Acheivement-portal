@@ -2162,3 +2162,59 @@ textarea.form-control {
     }
 }
 
+
+/* --- Cookie banner: category choices (shown after "Customize") --- */
+.cookie-prefs {
+    border: 0;
+    margin-top: 0.875rem;
+    display: grid;
+    gap: 0.625rem;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.cookie-pref {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.cookie-pref input {
+    margin-top: 0.2rem;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand-600);
+    flex-shrink: 0;
+}
+
+.cookie-pref input:disabled {
+    cursor: not-allowed;
+}
+
+.cookie-pref small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 640px) {
+    .cookie-actions {
+        flex-wrap: wrap;
+    }
+}
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

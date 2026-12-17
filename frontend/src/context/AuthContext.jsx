@@ -56,6 +56,8 @@ export const AuthProvider = ({ children }) => {
     const verifyOTP = async (otpData) => {
         setError(null);
         const { data } = await authAPI.verifyOTP(otpData);
+        // Faculty sign-ups get no token until an admin approves the account.
+        if (data.pendingApproval) return data;
         sessionStorage.setItem('soeit_token', data.token);
         sessionStorage.setItem('soeit_user', JSON.stringify(data.user));
         setUser(data.user);

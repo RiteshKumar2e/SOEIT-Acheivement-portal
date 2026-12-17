@@ -33,7 +33,7 @@ const FacultyManagementPage = () => {
     const toggleStatus = async (id, currentStatus) => {
         try {
             await adminAPI.manageUser(id, { isActive: !currentStatus });
-            toast.success(`Access ${!currentStatus ? 'granted' : 'disabled'} successfully`);
+            toast.success(!currentStatus ? 'Faculty account approved and activated' : 'Access disabled');
             loadFaculty();
         } catch {
             toast.error('Failed to update access status');
@@ -169,8 +169,8 @@ const FacultyManagementPage = () => {
                                             <span className="badge badge-brand" style={{ fontWeight: 800, padding: '0.4rem 0.75rem' }}>{f.department || 'General Management'}</span>
                                         </td>
                                         <td style={{ textAlign: 'center' }}>
-                                            <span className={`badge ${f.isActive ? 'badge-success' : 'badge-error'}`} style={{ fontSize: '0.7rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '0.4rem 0.75rem' }}>
-                                                {f.isActive ? 'Active' : 'Inactive'}
+                                            <span className={`badge ${f.isActive ? 'badge-success' : !f.isVerified ? 'badge-warning' : 'badge-error'}`} style={{ fontSize: '0.7rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '0.4rem 0.75rem' }}>
+                                                {f.isActive ? 'Active' : !f.isVerified ? 'Pending approval' : 'Inactive'}
                                             </span>
                                         </td>
                                         <td style={{ textAlign: 'right', paddingRight: '2rem' }}>
@@ -178,9 +178,9 @@ const FacultyManagementPage = () => {
                                                 className={`btn btn-sm ${f.isActive ? 'btn-ghost' : 'btn-primary'}`}
                                                 onClick={() => toggleStatus(f._id, f.isActive)}
                                                 style={{ minWidth: '130px', fontWeight: 800, height: '36px', borderRadius: '10px' }}
-                                                title={f.isActive ? 'Revoke Institutional Access' : 'Restore Institutional Access'}
+                                                title={f.isActive ? 'Revoke Institutional Access' : !f.isVerified ? 'Approve this faculty sign-up' : 'Restore Institutional Access'}
                                             >
-                                                {f.isActive ? <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--error-600)' }}><UserX size={16} /><span>Disable Access</span></div> : <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><UserCheck size={16} /><span>Grant Access</span></div>}
+                                                {f.isActive ? <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--error-600)' }}><UserX size={16} /><span>Disable Access</span></div> : <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><UserCheck size={16} /><span>{!f.isVerified ? 'Approve' : 'Grant Access'}</span></div>}
                                             </button>
                                         </td>
                                     </tr>

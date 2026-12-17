@@ -333,13 +333,14 @@ const HackathonMonitoringPage = () => {
 
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label className="form-label">Deadline / Month</label>
+                                    <label className="form-label">Application deadline</label>
                                     <input
+                                        type="date"
                                         className="form-input"
                                         value={newHack.deadline_date}
                                         onChange={e => setNewHack({ ...newHack, deadline_date: e.target.value })}
-                                        placeholder="Aug 2026"
                                     />
+                                    <small style={{ color: 'var(--text-muted)' }}>Shown on the home page until this date.</small>
                                 </div>
                                 <div className="form-group">
                                     <label className="form-label">Est. Participants</label>

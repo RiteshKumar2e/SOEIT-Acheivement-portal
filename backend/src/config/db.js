@@ -270,7 +270,9 @@ const initSchema = async (client) => {
     `ALTER TABLE users ADD COLUMN university_name TEXT DEFAULT 'Arka Jain University, Jamshedpur'`,
     `ALTER TABLE users ADD COLUMN university_cgpa TEXT`,
     `ALTER TABLE users ADD COLUMN skills TEXT`,
-    `ALTER TABLE users ADD COLUMN push_token TEXT`
+    `ALTER TABLE users ADD COLUMN push_token TEXT`,
+    // Public portfolio is opt-in: existing and new students start private.
+    `ALTER TABLE users ADD COLUMN profile_public INTEGER DEFAULT 0`
   ];
 
   for (const query of migrations) {

@@ -37,6 +37,7 @@ const rowToUser = (row) => {
         section: row.section,
         isActive: row.is_active === 1 || row.is_active === true,
         isVerified: row.is_verified === 1 || row.is_verified === true,
+        profilePublic: row.profile_public === 1 || row.profile_public === true,
         linkedIn: row.linked_in || '',
         github: row.github || '',
         portfolio: row.portfolio || '',
@@ -144,17 +145,20 @@ const User = {
 
         const emailLower = data.email.toLowerCase();
         const role = data.role || 'student';
+        // Self-registered faculty start inactive until an admin approves them.
+        const isActive = data.isActive !== undefined ? !!data.isActive : role !== 'faculty';
 
         await db.execute({
             sql: `INSERT INTO users
                 (id, name, email, password, role, department, enrollment_no, student_id,
                  batch, semester, section, is_active, is_verified)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,1,0)`,
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0)`,
             args: [
                 id, data.name, emailLower, hashedPassword,
                 role, data.department,
                 data.enrollmentNo || null, data.studentId || null,
                 data.batch || null, data.semester || null, data.section || null,
+                isActive ? 1 : 0,
             ],
         });
 
@@ -171,7 +175,7 @@ const User = {
             batch: data.batch || null,
             semester: data.semester || null,
             section: data.section || null,
-            is_active: 1,
+            is_active: isActive ? 1 : 0,
             is_verified: 0,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString()
@@ -306,7 +310,7 @@ const User = {
             name: 'name', phone: 'phone', bio: 'bio', batch: 'batch',
             semester: 'semester', section: 'section', linkedIn: 'linked_in',
             github: 'github', portfolio: 'portfolio', profileImage: 'profile_image',
-            isActive: 'is_active', role: 'role',
+            isActive: 'is_active', isVerified: 'is_verified', profilePublic: 'profile_public', role: 'role',
             edu10thSchool: 'edu_10th_school', edu10thYear: 'edu_10th_year', edu10thPercent: 'edu_10th_percent',
             edu12thSchool: 'edu_12th_school', edu12thYear: 'edu_12th_year', edu12thPercent: 'edu_12th_percent',
             universityName: 'university_name', universityCgpa: 'university_cgpa',
@@ -320,7 +324,7 @@ const User = {
             const col = colMap[key];
             if (col) {
                 setParts.push(`${col} = ?`);
-                if (col === 'is_active') args.push(val ? 1 : 0);
+                if (col === 'is_active' || col === 'is_verified' || col === 'profile_public') args.push(val === true || val === 1 || val === 'true' || val === '1' ? 1 : 0);
                 else args.push(val ?? null);
             }
         }

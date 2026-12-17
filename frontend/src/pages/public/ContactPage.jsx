@@ -1,6 +1,6 @@
 import '../../styles/pages/public/ContactPage.css';
 import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const ContactPage = () => {
@@ -18,12 +18,7 @@ const ContactPage = () => {
 
     return (
         <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
-            <div style={{ position: 'fixed', top: '1.5rem', left: '1.5rem', zIndex: 100 }}>
-                <Link to="/" className="btn btn-secondary" style={{ fontWeight: 700, borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', backdropFilter: 'blur(10px)', border: '1px solid var(--border-primary)', padding: '0.6rem 1.25rem' }}>
-                    <ArrowLeft size={16} /> Back to Home
-                </Link>
-            </div>
-            <section style={{ paddingTop: '100px', paddingBottom: '5rem' }}>
+            <section style={{ paddingTop: '120px', paddingBottom: '5rem' }}>
                 <div className="container">
                     <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
                         <h1>Get in <span className="text-gradient">Touch</span></h1>
@@ -38,7 +33,7 @@ const ContactPage = () => {
                             <h3 style={{ marginBottom: '1.5rem' }}>Contact Information</h3>
                             {[
                                 { icon: Mail, label: 'Email', value: 'soeit@arkajainuniversity.ac.in', color: '#003366' },
-                                { icon: Phone, label: 'Phone', value: '1800-1200-200', color: '#003366' },
+                                { icon: Phone, label: 'Phone (AJU helpline)', value: '+91 73710 37371', color: '#003366' },
                                 { icon: MapPin, label: 'Address', value: 'Arka Jain University, Gamharia, Jamshedpur, Jharkhand 832108', color: '#003366' },
                             ].map(({ icon: Icon, label, value, color }) => (
                                 <div key={label} className="card card-body" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>

@@ -2,12 +2,17 @@ const express = require('express');
 const router = express.Router();
 const {
     getHackathons,
+    getUpcomingHackathons,
     createHackathon,
     deleteHackathon,
     logActivity,
     getAppliedHackathons
 } = require('./hackathon.controller');
 const { protect, authorize } = require('../../middleware/auth');
+const { cacheMiddleware } = require('../../utils/cache');
+
+// Public: open competitions only, for the landing page
+router.get('/upcoming', cacheMiddleware(300), getUpcomingHackathons);
 
 // Public/Student routes
 router.get('/', protect, getHackathons);

@@ -2146,3 +2146,14 @@
 .btn-secondary-yellow:hover {
     background: #f1f5f9 !important;
 }
+
+/* Hero: university-wide enrolment figure (replaces the stock-photo avatar row) */
+.hero-stat-note {
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.hero-stat-note strong {
+    color: var(--text-primary);
+}

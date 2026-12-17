@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute, PublicRoute } from './routes/ProtectedRoute';
@@ -8,9 +8,22 @@ import ScrollToTop from './components/common/ScrollToTop';
 import ScrollToTopButton from './components/common/ScrollToTopButton';
 import CookieConsent from './components/common/CookieConsent';
 import PageTitle from './components/common/PageTitle';
+import PublicNavbar from './components/common/PublicNavbar';
+import Footer from './components/common/Footer';
 
 // Loading Component
 const PageLoader = () => null;
+
+// Same navigation and footer on every public information page.
+const PublicLayout = () => (
+  <>
+    <PublicNavbar />
+    <main id="main-content">
+      <Outlet />
+    </main>
+    <Footer />
+  </>
+);
 
 // Public Pages
 const LandingPage = lazy(() => import('./pages/public/LandingPage'));
@@ -92,20 +105,22 @@ function App() {
         <Routes>
           {/* Public Marketing Routes */}
           <Route path="/" element={<PublicRoute><LandingPage /></PublicRoute>} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/features" element={<FeaturesPage />} />
-          <Route path="/how-it-works" element={<HowItWorksPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/portfolio/:userId" element={<PublicPortfolioPage />} />
-          <Route path="/public-portfolio" element={<PublicPortfoliosPage />} />
+          <Route element={<PublicLayout />}>
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/features" element={<FeaturesPage />} />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/portfolio/:userId" element={<PublicPortfolioPage />} />
+            <Route path="/public-portfolio" element={<PublicPortfoliosPage />} />
 
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<TermsOfService />} />
-          <Route path="/support" element={<Support />} />
-          <Route path="/manual" element={<UserManual />} />
-          <Route path="/accessibility" element={<Accessibility />} />
-          <Route path="/privacy-preferences" element={<PrivacyPreferences />} />
-          <Route path="/cookies" element={<PrivacyPreferences />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/support" element={<Support />} />
+            <Route path="/manual" element={<UserManual />} />
+            <Route path="/accessibility" element={<Accessibility />} />
+            <Route path="/privacy-preferences" element={<PrivacyPreferences />} />
+            <Route path="/cookies" element={<PrivacyPreferences />} />
+          </Route>
 
           {/* Auth Routes (redirect if logged in) */}
           <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />

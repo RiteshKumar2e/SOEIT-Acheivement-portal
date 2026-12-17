@@ -124,6 +124,7 @@ export const courseAPI = {
 
 export const hackathonAPI = {
     getAll: (params) => API.get('/hackathons', { params }),
+    getUpcoming: (params) => API.get('/hackathons/upcoming', { params }),
     create: (data) => API.post('/hackathons', data),
     delete: (id) => API.delete(`/hackathons/${id}`),
     logActivity: (data) => API.post('/hackathons/activity', data),

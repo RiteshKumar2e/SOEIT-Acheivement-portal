@@ -35,7 +35,7 @@ const ResetPasswordPage = () => {
     const [errors, setErrors] = useState({});
 
     const validateList = {
-        length: form.password.length >= 6 && form.password.length <= 10,
+        length: form.password.length >= 8 && form.password.length <= 128,
         upper: /[A-Z]/.test(form.password),
         lower: /[a-z]/.test(form.password),
         number: /\d/.test(form.password),
@@ -124,7 +124,7 @@ const ResetPasswordPage = () => {
                                         <div style={{ fontWeight: 600, color: '#303657', marginBottom: '0.5rem' }}>Password must contain:</div>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                                             <div style={{ color: validateList.length ? '#16a34a' : '#64748b', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                                                {validateList.length ? '✓' : '•'} 6 to 12 characters
+                                                {validateList.length ? '✓' : '•'} At least 8 characters
                                             </div>
                                             <div style={{ color: validateList.upper && validateList.lower ? '#16a34a' : '#64748b', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                                                 {validateList.upper && validateList.lower ? '✓' : '•'} Upper & lowercase letters

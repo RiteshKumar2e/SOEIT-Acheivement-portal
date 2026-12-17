@@ -2,6 +2,7 @@ import '../../styles/pages/student/MyAchievementsPage.css';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { achievementAPI } from '../../services/api';
+import VerificationInfo from '../../components/common/VerificationInfo';
 import { Trophy, Search, Filter, Pencil, Trash2, Clock, CheckCircle, XCircle, X, Eye, Upload, ChevronLeft, ChevronRight, Star, GraduationCap, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -421,6 +422,12 @@ const MyAchievementsPage = () => {
                                     ))}
                                 </div>
                             </div>
+
+                            {selected.status === 'approved' && (
+                                <div style={{ marginBottom: '1rem' }}>
+                                    <VerificationInfo achievement={{ ...selected, certificateUrl: '', proofFiles: [] }} />
+                                </div>
+                            )}
 
                             <div style={{ marginBottom: '0.5rem' }}>
                                 <div style={{ fontSize: '0.65rem', fontWeight: 900, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '0.1em', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
