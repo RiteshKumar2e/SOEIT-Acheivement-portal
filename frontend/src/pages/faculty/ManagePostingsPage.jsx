@@ -41,6 +41,8 @@ const ManagePostingsPage = () => {
     useEffect(() => {
         const handler = setTimeout(loadPostings, 300);
         return () => clearTimeout(handler);
+    // Runs only when the listed values change; the loader is redefined each render, so adding it would refetch in a loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search]);
 
     const handleSubmit = async (e) => {

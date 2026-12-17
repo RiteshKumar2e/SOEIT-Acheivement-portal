@@ -171,6 +171,8 @@ const RegisterPage = () => {
                 setIsPreFilled(false);
             }
         }
+    // Intentionally not re-run when isPreFilled changes; it is only read here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [form.enrollmentNo, form.role]);
 
     const validate = () => {

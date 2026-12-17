@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Mail, Phone, MapPin, Linkedin, Github, Twitter, Youtube, ExternalLink, X } from 'lucide-react';
+import { GraduationCap, Mail, Phone, MapPin, Youtube, ExternalLink, X } from 'lucide-react';
 import '../../styles/layout/Footer.css';
 
 const Footer = () => {

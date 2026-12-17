@@ -41,6 +41,8 @@ const StudentManagementPage = () => {
         }
     };
 
+    // Runs only when the listed values change; the loader is redefined each render, so adding it would refetch in a loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => { load(); }, [filters.department, filters.semester, filters.page]);
 
     const handleDeleteSelected = async () => {
