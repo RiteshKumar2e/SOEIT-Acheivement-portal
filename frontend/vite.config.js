@@ -7,11 +7,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'https://soeit-acheivement-portal.onrender.com',
+        target: 'https://soeit-acheivement-portal-backend.vercel.app',
         changeOrigin: true,
       },
       '/uploads': {
-        target: 'https://soeit-acheivement-portal.onrender.com',
+        target: 'https://soeit-acheivement-portal-backend.vercel.app',
         changeOrigin: true,
       },
     },

@@ -35,7 +35,7 @@ class Upload(val field: String, val fileName: String, val mimeType: String, val 
  * Every call runs on the IO dispatcher and returns the parsed JSON body.
  */
 object Api {
-    const val HOST = "https://soeit-acheivement-portal.onrender.com"
+    const val HOST = "https://soeit-acheivement-portal-backend.vercel.app"
     private const val BASE = "$HOST/api"
 
     @Volatile var token: String? = null

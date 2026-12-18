@@ -116,7 +116,7 @@ gh release create v2.0.0 SOEIT-Portal.apk --title "SOEIT Portal v2.0.0"
 The app talks to the live API:
 
 ```
-https://soeit-acheivement-portal.onrender.com/api
+https://soeit-acheivement-portal-backend.vercel.app/api
 ```
 
 To use another server, such as a local backend while developing, change `HOST` in `data/Api.kt`. The server runs on Render's free plan and can take up to a minute to wake up, so the app waits up to 90 seconds and shows a clear message if it times out.

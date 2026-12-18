@@ -61,7 +61,7 @@ exports.createEvent = async (req, res, next) => {
 
                         <p class="p">For further details, session links, and registration, please access the portal via the button below.</p>
                     `,
-                    actionUrl: `${process.env.CLIENT_URL || 'https://soeit-ritesh.onrender.com'}/login`,
+                    actionUrl: `${process.env.CLIENT_URL || 'https://soeit-acheivement-portal.vercel.app'}/login`,
                     actionText: 'View Event Details',
                     footerText: 'This is an institutional notification from SOEIT Portal. Your participation is highly encouraged.'
                 }),

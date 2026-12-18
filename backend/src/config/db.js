@@ -451,14 +451,22 @@ const awardBadgesForExistingData = async (client) => {
   }
 };
 
-const connectDB = async () => {
+// One shared connection promise: on a long-running server (Render) it is awaited once at
+// startup; on serverless (Vercel imports the app instead of running server.js) the first
+// request triggers it and later requests reuse it. A failed attempt is retried next time.
+let connecting = null;
+
+const connectDB = () => {
+  if (db) return Promise.resolve(db);
+  if (connecting) return connecting;
+
   const url = process.env.TURSO_URL;
   if (!url) {
     console.error('❌ TURSO_URL is not set in environment variables');
-    process.exit(1);
+    return Promise.reject(new Error('TURSO_URL is not set'));
   }
 
-  try {
+  connecting = (async () => {
     const client = createClient({ url });
 
     // Verify connection (essential check)
@@ -473,11 +481,12 @@ const connectDB = async () => {
 
     db = client;
     return db;
-  } catch (error) {
+  })().catch((error) => {
     console.error('❌ Turso Connection Failed:', error.message);
-    // If we can't connect at startup, we should likely stop the server
+    connecting = null;
     throw error;
-  }
+  });
+  return connecting;
 };
 
 module.exports = { connectDB, getDb };

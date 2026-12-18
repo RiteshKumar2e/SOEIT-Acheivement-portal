@@ -238,7 +238,7 @@ SOEIT-Achievement-Portal/
    cd soeit-app
    ./gradlew assembleRelease   # APK in app/build/outputs/apk/release/
    ```
-   The app uses the live API at `soeit-acheivement-portal.onrender.com`. To point it elsewhere, change `HOST` in `app/src/main/java/com/soeitdeveloper/soeitapp/data/Api.kt`.
+   The app uses the live API at `soeit-acheivement-portal-backend.vercel.app`. To point it elsewhere, change `HOST` in `app/src/main/java/com/soeitdeveloper/soeitapp/data/Api.kt`.
 
 ---
 

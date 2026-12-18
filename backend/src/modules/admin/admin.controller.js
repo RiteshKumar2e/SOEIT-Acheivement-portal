@@ -220,7 +220,7 @@ exports.verifyAchievement = async (req, res, next) => {
                     
                     <p class="p">Thank you for maintaining your academic profile on the SOEIT Portal.</p>
                 `,
-                actionUrl: `${process.env.CLIENT_URL || 'https://soeit-ritesh.onrender.com'}/`,
+                actionUrl: `${process.env.CLIENT_URL || 'https://soeit-acheivement-portal.vercel.app'}/`,
                 actionText: 'Access My Dashboard',
                 footerText: 'This is an official automated registry notice. For queries, please contact the departmental coordinator.'
             });

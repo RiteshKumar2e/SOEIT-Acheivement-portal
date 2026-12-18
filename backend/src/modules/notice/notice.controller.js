@@ -85,7 +85,7 @@ exports.createNotice = async (req, res, next) => {
 
                         <p class="p">Please take necessary action accordingly. Full documentation and related attachments are available on the portal.</p>
                     `,
-                    actionUrl: `${process.env.CLIENT_URL || 'https://soeit-ritesh.onrender.com'}/login`,
+                    actionUrl: `${process.env.CLIENT_URL || 'https://soeit-acheivement-portal.vercel.app'}/login`,
                     actionText: 'View Circular Details',
                     footerText: 'This is an official institutional circular from SOEIT Administration. Mandatory attention is advised.'
                 }),

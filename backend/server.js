@@ -71,8 +71,6 @@ app.use(helmet({
 const allowedOrigins = [
     'https://soeit-acheivement-portal.vercel.app',
     'https://soeit-acheivement-portal-5ojpz1d9b.vercel.app',
-    'https://soeit-achievement-portal.onrender.com',
-    'https://soeit-acheivement-portal.onrender.com',
     process.env.CLIENT_URL
 ].filter(Boolean);
 
@@ -139,6 +137,15 @@ app.use('/api/auth/verify-otp', rateLimit({ name: 'otp-ip', max: 30, windowSec: 
 app.use('/api/auth/reset-password', rateLimit({ name: 'reset', max: 20, windowSec: 15 * 60 }));
 
 // Health check
+// Make sure the database is connected before any API route runs. On Render this resolves
+// at once (startServer already connected); on Vercel the first request opens the connection.
+app.use('/api', (req, res, next) => {
+    connectDB().then(() => next()).catch(() => {
+        if (req.path === '/health') return next(); // health reports the outage itself
+        res.status(503).json({ success: false, message: 'Service temporarily unavailable. Please try again shortly.' });
+    });
+});
+
 app.get('/api/health', async (req, res) => {
     try {
         let dbStatus = 'Disconnected';
