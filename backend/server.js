@@ -163,9 +163,12 @@ app.get('/api/health', async (req, res) => {
             dbStatus = 'Unavailable';
         }
 
-        res.status(200).json({
-            success: true,
-            message: 'SOEIT Achievements Portal API is running',
+        // 503 when the database is unreachable, so uptime monitors raise an alert
+        // instead of reporting "up" while every data route is failing.
+        const healthy = dbStatus === 'Connected';
+        res.status(healthy ? 200 : 503).json({
+            success: healthy,
+            message: healthy ? 'SOEIT Achievements Portal API is running' : 'API is running but the database is unavailable',
             database: `Turso (LibSQL) - ${dbStatus}`,
             version: '2.1.0',
             timestamp: new Date().toISOString(),
