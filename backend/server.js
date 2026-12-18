@@ -136,7 +136,11 @@ app.use(['/api/auth/register', '/api/auth/resend-otp', '/api/auth/forgot-passwor
 app.use('/api/auth/verify-otp', rateLimit({ name: 'otp-ip', max: 30, windowSec: 15 * 60 }));
 app.use('/api/auth/reset-password', rateLimit({ name: 'reset', max: 20, windowSec: 15 * 60 }));
 
-// Health check
+// Root: a plain "this is the API" response instead of a 404 when someone opens the backend URL.
+app.get('/', (req, res) => {
+    res.json({ success: true, message: 'SOEIT Achievements Portal API', health: '/api/health' });
+});
+
 // Make sure the database is connected before any API route runs. On Render this resolves
 // at once (startServer already connected); on Vercel the first request opens the connection.
 app.use('/api', (req, res, next) => {
