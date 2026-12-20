@@ -93,7 +93,7 @@ app.use(cors({
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin', 'X-Soft-Errors'],
     maxAge: 600,
     optionsSuccessStatus: 200 // Some legacy browsers crash on 204
 }));
@@ -116,6 +116,24 @@ app.use((req, res, next) => {
         if (isProduction && res.statusCode >= 500 && body && typeof body === 'object') {
             if (body.message) console.error(`[5xx] ${req.method} ${req.originalUrl}: ${body.message}`);
             return json({ success: false, message: 'Something went wrong on our side. Please try again.' });
+        }
+        return json(body);
+    };
+    next();
+});
+
+// Soft errors: the web app sends `X-Soft-Errors: 1` so expected client errors (wrong password,
+// validation, 401/403/404/429) come back as HTTP 200 with { success:false, httpStatus } instead of
+// a 4xx that the browser prints in red in the console. Clients without the header (Android app,
+// curl) still get the real status code. The frontend turns these back into normal rejections.
+app.use((req, res, next) => {
+    if (req.get('X-Soft-Errors') !== '1') return next();
+    const json = res.json.bind(res);
+    res.json = (body) => {
+        const code = res.statusCode;
+        if (code >= 400 && code < 500 && body && typeof body === 'object') {
+            res.status(200);
+            return json({ ...body, success: false, httpStatus: code });
         }
         return json(body);
     };

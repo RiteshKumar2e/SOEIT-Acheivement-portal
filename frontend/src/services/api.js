@@ -7,8 +7,19 @@ export const STATIC_BASE_URL = API_URL.endsWith('/api') ? API_URL.replace(/\/api
 const API = axios.create({
     baseURL: API_BASE_URL,
     withCredentials: true,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Soft-Errors': '1' },
 });
+
+// Backend answers expected 4xx errors as 200 + { success:false, httpStatus } (no red console
+// line). Rebuild an axios-style error so existing catch blocks keep working unchanged.
+const toSoftError = (response) => {
+    const status = response.data.httpStatus;
+    const error = new Error(response.data.message || `Request failed with status code ${status}`);
+    error.isAxiosError = true;
+    error.config = response.config;
+    error.response = { ...response, status };
+    return error;
+};
 
 // Attach token to every request & handle demo mode
 API.interceptors.request.use(
@@ -42,7 +53,17 @@ API.interceptors.request.use(
 
 // Handle 401 globally
 API.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        if (response.data?.success === false && response.data.httpStatus >= 400) {
+            const error = toSoftError(response);
+            if (error.response.status === 401) {
+                sessionStorage.removeItem('soeit_token');
+                sessionStorage.removeItem('soeit_user');
+            }
+            return Promise.reject(error);
+        }
+        return response;
+    },
     (error) => {
         if (error.response?.status === 401) {
             sessionStorage.removeItem('soeit_token');
