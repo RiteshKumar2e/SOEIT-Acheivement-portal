@@ -315,13 +315,13 @@ const Book3DCanvas = forwardRef(({ variant = 'student', onContextLost }, ref) =>
 
         // Animation loop
         let rafId = 0;
-        const clock = new THREE.Clock();
+        const startTime = performance.now();
 
-        const animate = () => {
+        const animate = (now = performance.now()) => {
             rafId = requestAnimationFrame(animate);
             if (!isVisible) return;
 
-            const t = clock.getElapsedTime();
+            const t = (now - startTime) * 0.001;
 
             if (!isOpening) {
                 if (!reducedMotion) {
