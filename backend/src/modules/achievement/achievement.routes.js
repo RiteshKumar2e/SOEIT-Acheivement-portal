@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const {
+    getGuidelines,
     createAchievement,
     getMyAchievements,
     getAchievement,
@@ -16,6 +17,7 @@ const upload = require('../../middleware/upload');
 const { cacheMiddleware } = require('../../utils/cache');
 
 // Public routes (with optional auth for identification)
+router.get('/guidelines', cacheMiddleware(300), getGuidelines);
 router.get('/portfolio/:userId', optionalProtect, cacheMiddleware(60), getPublicPortfolio);
 router.get('/public-students', optionalProtect, cacheMiddleware(120), getPublicStudents);
 router.get('/files/:id', serveFile); // Critical: Database-driven file serving route

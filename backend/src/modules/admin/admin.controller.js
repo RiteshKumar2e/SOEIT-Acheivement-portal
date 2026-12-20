@@ -11,6 +11,7 @@ const { getDb } = require('../../config/db');
 const sendEmail = require('../../utils/sendEmail');
 const getEmailTemplate = require('../../utils/emailTemplates');
 const { clearCache } = require('../../utils/cache');
+const { calculatePointsDetailed, validatePointOverride } = require('../../utils/scoring');
 
 // @desc    Admin dashboard stats
 // @route   GET /api/admin/dashboard
@@ -135,7 +136,7 @@ exports.getPendingAchievements = async (req, res, next) => {
 // @route   PUT /api/admin/achievements/:id/verify
 exports.verifyAchievement = async (req, res, next) => {
     try {
-        const { action, remarks } = req.body;
+        const { action, remarks, points: proposedPoints, overrideReason } = req.body;
         if (!['approved', 'rejected'].includes(action)) {
             return res.status(400).json({ success: false, message: 'Action must be approved or rejected' });
         }
@@ -150,20 +151,69 @@ exports.verifyAchievement = async (req, res, next) => {
         if (!achievement) return res.status(404).json({ success: false, message: 'Achievement not found' });
 
         const previousStatus = achievement.status;
-        audit(req, 'verify-achievement', { achievementId: achievement.id, from: previousStatus, to: action });
+        const previousPoints = Number(achievement.points) || 0;
 
-        await Achievement.findByIdAndUpdate(req.params.id, {
-            status: action,
-            remarks: remarks || '',
-            verifiedBy: req.user.id,
-            verifiedAt: new Date(),
-        }, { new: false });
+        // Prevent duplicate approvals (unless an administrator is explicitly applying an audited correction)
+        const hasOverrideAttempt = proposedPoints !== undefined && proposedPoints !== null && proposedPoints !== '';
+        if (previousStatus === 'approved' && action === 'approved' && !hasOverrideAttempt) {
+            return res.status(409).json({
+                success: false,
+                message: 'This achievement is already approved. Duplicate approval is not permitted.',
+            });
+        }
 
-        await Verification.create({
+        // Single source of truth calculation + override validation
+        const scoring = calculatePointsDetailed(achievement);
+        let finalPoints = action === 'approved' ? scoring.points : previousPoints;
+        let auditRemarks = remarks || '';
+
+        if (action === 'approved' && hasOverrideAttempt) {
+            const check = validatePointOverride({
+                role: req.user.role,
+                proposedPoints,
+                calculatedPoints: scoring.points,
+                reason: overrideReason || remarks,
+                maxLimit: scoring.maxLimit,
+            });
+            if (!check.ok) {
+                return res.status(check.message.includes('Only administrators') ? 403 : 400).json({
+                    success: false,
+                    message: check.message,
+                });
+            }
+            finalPoints = check.points;
+            if (check.overridden) {
+                const reasonText = String(overrideReason || remarks || '').trim();
+                auditRemarks = `${remarks ? `${remarks} | ` : ''}[MANUAL OVERRIDE: ${previousPoints} -> ${finalPoints} pts; Reason: ${reasonText}]`;
+            }
+        }
+
+        audit(req, 'verify-achievement', {
             achievementId: achievement.id,
-            verifiedBy: req.user.id,
-            action, remarks, previousStatus, newStatus: action,
+            from: previousStatus,
+            to: action,
+            previousPoints,
+            newPoints: finalPoints,
+            overridden: hasOverrideAttempt && finalPoints !== scoring.points,
         });
+
+        // Atomic DB transaction: update achievement and record verification audit trail together
+        const db = getDb();
+        const { nanoid } = await import('nanoid');
+        const verificationId = nanoid();
+        const nowIso = new Date().toISOString();
+
+        await db.batch([
+            {
+                sql: `UPDATE achievements SET status = ?, remarks = ?, verified_by = ?, verified_at = ?, points = ?, updated_at = datetime('now') WHERE id = ?`,
+                args: [action, remarks || '', req.user.id, nowIso, finalPoints, req.params.id],
+            },
+            {
+                sql: `INSERT INTO verifications (id, achievement_id, verified_by, action, remarks, previous_status, new_status)
+                      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                args: [verificationId, achievement.id, req.user.id, action, auditRemarks || null, previousStatus, action],
+            },
+        ], 'write');
 
         const updated = await Achievement.findById(req.params.id);
 
@@ -623,15 +673,15 @@ exports.checkBadgeEligibility = async (req, res, next) => {
         // Compare
         const studentsWithData = eligibleStudents.map(s => {
             const sid = s.student_id || s[0];
+            const pts = Number(s.total_points ?? s[5]) || 0;
             return {
                 studentId: sid,
                 name: s.name || s[1],
                 email: s.email || s[2],
                 department: s.department || s[3],
-                totalPoints: Number(s.total_points || s[4]) || 0,
-                achievementCount: Number(s.achievement_count || s[6]) || 0,
+                totalPoints: pts,
+                achievementCount: Number(s.achievement_count ?? s[6]) || 0,
                 eligibleBadge: (() => {
-                    const pts = Number(s.total_points || s[4]) || 0;
                     if (pts >= 500) return 'Platinum';
                     if (pts >= 300) return 'Gold';
                     if (pts >= 150) return 'Silver';

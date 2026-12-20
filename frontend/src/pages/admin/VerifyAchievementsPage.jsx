@@ -11,7 +11,19 @@ const DEPARTMENTS = {
     'BCA': ['BCA (Regular)', 'AIDL', 'Cybersecurity'],
     'Diploma': ['DCSE', 'DME', 'DEEE'],
 };
-const CATEGORIES = ['', 'Academic', 'Sports', 'Cultural', 'Technical', 'Research', 'Internship', 'Certification', 'Competition', 'Community Service', 'Other'];
+const CATEGORIES = [
+    '',
+    'Communication Skills',
+    'Hardware Skills',
+    'Technical Skill Development',
+    'National Initiatives',
+    'Sports & Games',
+    'Cultural Activities',
+    'Leadership & Management',
+    'Professional Self Initiatives',
+    'Entrepreneurship',
+    'Community Outreach Activities',
+];
 
 const VerifyAchievementsPage = () => {
     const [searchParams] = useSearchParams();

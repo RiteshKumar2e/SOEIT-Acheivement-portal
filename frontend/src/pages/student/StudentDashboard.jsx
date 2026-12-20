@@ -255,6 +255,50 @@ const StudentDashboard = () => {
                 ))}
             </div>
 
+            {/* Graduation Compliance & Section A Progress */}
+            <div className="card" style={{ padding: '1.75rem', marginBottom: '2.5rem', border: '1px solid var(--border-primary)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
+                    <div>
+                        <h4 style={{ margin: 0, fontWeight: 900, fontSize: '1.1rem', color: 'var(--text-primary)' }}>University Activity Points Compliance</h4>
+                        <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                            Minimum 100 points required (40 in Years 1–2). Pass/fail credit, excluded from CGPA.
+                        </p>
+                    </div>
+                    <span className={`badge ${stats?.stats?.isFullyCompliant ? 'badge-success' : stats?.stats?.isQualified ? 'badge-primary' : 'badge-warning'}`} style={{ fontWeight: 800, padding: '0.4rem 0.85rem' }}>
+                        {stats?.stats?.isFullyCompliant ? 'COMPLIANT' : stats?.stats?.isQualified ? 'POINTS MET (CHECK SECTION A)' : 'IN PROGRESS'}
+                    </span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+                    <div style={{ padding: '1rem', background: 'var(--slate-50)', borderRadius: '12px', border: '1px solid var(--border-primary)' }}>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Overall Graduation Progress</div>
+                        <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--brand-700)', marginTop: '0.35rem' }}>
+                            {stats?.stats?.totalPoints ?? 0} / {stats?.stats?.pointsRequired ?? 100} pts
+                        </div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                            {Math.max(0, (stats?.stats?.pointsRequired ?? 100) - (stats?.stats?.totalPoints ?? 0))} pts remaining
+                        </div>
+                    </div>
+                    <div style={{ padding: '1rem', background: 'var(--slate-50)', borderRadius: '12px', border: '1px solid var(--border-primary)' }}>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Years 1 & 2 Milestone</div>
+                        <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--brand-700)', marginTop: '0.35rem' }}>
+                            {stats?.stats?.year1and2Points ?? 0} / {stats?.stats?.year12Required ?? 40} pts
+                        </div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                            Years 3 & 4: {stats?.stats?.year3and4Points ?? 0} pts earned
+                        </div>
+                    </div>
+                    <div style={{ padding: '1rem', background: 'var(--slate-50)', borderRadius: '12px', border: '1px solid var(--border-primary)' }}>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Section A Mandatory</div>
+                        <div style={{ fontSize: '1.35rem', fontWeight: 900, color: stats?.stats?.sectionA?.complete ? 'var(--success-600)' : 'var(--brand-700)', marginTop: '0.35rem' }}>
+                            {stats?.stats?.sectionA?.completedCount ?? 0} / {stats?.stats?.sectionA?.totalMandatory ?? 5} Completed
+                        </div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                            {stats?.stats?.sectionA?.points ?? 0} / 35 Section A pts
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {/* Weekly Scholars Leaderboard */}
             <div className="card leaderboard-card-res" style={{ padding: '2rem', marginBottom: '2.5rem', border: '1px solid var(--border-primary)', position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', top: 0, right: 0, width: '150px', height: '150px', background: 'radial-gradient(circle, rgba(245,158,11,0.1) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%', transform: 'translate(30%, -30%)' }}></div>

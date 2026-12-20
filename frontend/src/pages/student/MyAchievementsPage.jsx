@@ -11,7 +11,19 @@ import { saveAs } from 'file-saver';
 import { useAuth } from '../../context/AuthContext';
 import { STATIC_BASE_URL } from '../../services/api';
 
-const CATEGORIES = ['', 'Academic', 'Sports', 'Cultural', 'Technical', 'Research', 'Internship', 'Certification', 'Competition', 'Other'];
+const CATEGORIES = [
+    '',
+    'Communication Skills',
+    'Hardware Skills',
+    'Technical Skill Development',
+    'National Initiatives',
+    'Sports & Games',
+    'Cultural Activities',
+    'Leadership & Management',
+    'Professional Self Initiatives',
+    'Entrepreneurship',
+    'Community Outreach Activities',
+];
 const STATUSES = ['', 'pending', 'approved', 'rejected'];
 
 const StatusBadge = ({ status }) => {

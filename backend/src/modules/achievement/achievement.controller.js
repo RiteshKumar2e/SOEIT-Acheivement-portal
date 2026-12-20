@@ -8,6 +8,13 @@ const HackathonActivity = require('../../modules/hackathon/hackathon-activity.mo
 const FileModel = require('../../modules/file/file.model');
 const { cache, clearCache } = require('../../utils/cache');
 const { clampInt, firstTooLong, fileContentMatchesType, safeFilename } = require('../../utils/security');
+const {
+    ACTIVITY_SEGMENTS,
+    ACTIVITY_CATALOG,
+    LEVEL_INDEX_MAP,
+    calculatePointsDetailed,
+    computeStudentCompliance,
+} = require('../../utils/scoring');
 
 const FIELD_LIMITS = { title: 200, category: 100, description: 5000, level: 100, institution: 200, tags: 500 };
 
@@ -42,16 +49,64 @@ const storeProofFiles = (files) => Promise.all((files || []).map(async (file) =>
     return { id: fileId, filename: name, originalname: name, url: `/api/achievements/files/${fileId}` };
 }));
 
+// @desc    Get official university activity-point guidelines (single source of truth)
+// @route   GET /api/achievements/guidelines
+exports.getGuidelines = async (req, res) => {
+    res.status(200).json({
+        success: true,
+        requirements: { totalMinimum: 100, year1and2Minimum: 40, passFail: true, excludedFromCGPA: true },
+        segments: ACTIVITY_SEGMENTS,
+        levels: LEVEL_INDEX_MAP,
+        catalog: ACTIVITY_CATALOG,
+    });
+};
+
 // @desc    Create achievement
 // @route   POST /api/achievements
 exports.createAchievement = async (req, res, next) => {
     try {
-        const { title, category, description, level, date, institution, tags, isPublic } = req.body;
+        const { title, category, description, level, date, institution, tags, isPublic, durationHours, durationWeeks, activityCode, prizePosition } = req.body;
 
         const invalid = validateAchievement(req.body);
         if (invalid) return res.status(400).json({ success: false, message: invalid });
+
+        // Validate point rules & duration requirements via the single source of truth
+        const scoring = calculatePointsDetailed({
+            title: title.trim(),
+            category: category.trim(),
+            description: description.trim(),
+            level: level.trim(),
+            durationHours,
+            durationWeeks,
+            activityCode,
+            prizePosition,
+        });
+        if (!scoring.durationValid && scoring.validationError) {
+            return res.status(400).json({ success: false, message: scoring.validationError });
+        }
+
         if (!checkUploadedFiles(req.files)) {
             return res.status(400).json({ success: false, message: 'A file does not match its type. Upload a real JPG, PNG, GIF, PDF or Word file.' });
+        }
+
+        // Prevent duplicate submissions (same student, normalized title, category, and date)
+        const db = require('../../config/db').getDb();
+        const isoDate = new Date(date).toISOString().split('T')[0];
+        const dupRes = await db.execute({
+            sql: `SELECT id FROM achievements
+                  WHERE student_id = ?
+                    AND LOWER(TRIM(title)) = LOWER(TRIM(?))
+                    AND LOWER(TRIM(category)) = LOWER(TRIM(?))
+                    AND SUBSTR(date, 1, 10) = ?
+                    AND status IN ('pending', 'approved')
+                  LIMIT 1`,
+            args: [req.user.id, title, category, isoDate],
+        });
+        if (dupRes.rows.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: 'A matching pending or approved achievement already exists for this title, category, and date.',
+            });
         }
 
         const proofFiles = await storeProofFiles(req.files);
@@ -64,6 +119,7 @@ exports.createAchievement = async (req, res, next) => {
             isPublic: isPublic !== undefined ? isPublic : true,
             proofFiles,
             certificateUrl: proofFiles.length > 0 ? proofFiles[0].url : '',
+            durationHours, durationWeeks, activityCode, prizePosition,
         });
 
         // Invalidate caches
@@ -396,24 +452,9 @@ exports.getPublicStudents = async (req, res, next) => {
 exports.getStudentStats = async (req, res, next) => {
     try {
         const studentId = req.user.id;
-        const db = require('../../config/db').getDb();
 
-        // High Performance: Combine all count and points queries into ONE SQL execution
-        const [quickStats, userBatch, byCategory, byLevel, recent] = await Promise.all([
-            db.execute({
-                sql: `SELECT 
-                    COUNT(*) as total,
-                    SUM(CASE WHEN status='approved' THEN 1 ELSE 0 END) as approved,
-                    SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) as pending,
-                    SUM(CASE WHEN status='rejected' THEN 1 ELSE 0 END) as rejected,
-                    SUM(CASE WHEN status='approved' THEN points ELSE 0 END) as totalPoints,
-                    -- Points for Year 1 & 2 (assuming batch starts in batch year)
-                    SUM(CASE WHEN status='approved' AND (strftime('%Y', date) - SUBSTR(?, 1, 4)) < 2 THEN points ELSE 0 END) as year1and2Points,
-                    -- Points for Year 3 & 4
-                    SUM(CASE WHEN status='approved' AND (strftime('%Y', date) - SUBSTR(?, 1, 4)) >= 2 THEN points ELSE 0 END) as year3and4Points
-                  FROM achievements WHERE student_id = ?`,
-                args: [req.user.batch || '2024-2028', req.user.batch || '2024-2028', studentId]
-            }),
+        const [allAchievements, userRecord, byCategory, byLevel, recent] = await Promise.all([
+            Achievement.find({ studentId }).sort({ createdAt: -1 }),
             User.findById(studentId),
             Achievement.aggregate([
                 { $match: { studentId } },
@@ -426,24 +467,13 @@ exports.getStudentStats = async (req, res, next) => {
             Achievement.find({ studentId }).sort({ createdAt: -1 }).limit(5),
         ]);
 
-        const statsRow = quickStats.rows[0] || {};
-        const year12 = Number(statsRow.year1and2Points || 0);
-        const year34 = Number(statsRow.year3and4Points || 0);
-        const totalPoints = Number(statsRow.totalPoints || 0);
+        const batch = userRecord?.batch || req.user.batch || null;
+        const compliance = computeStudentCompliance(allAchievements, batch);
 
         res.status(200).json({
             success: true,
             stats: {
-                all: Number(statsRow.total || 0),
-                approved: Number(statsRow.approved || 0),
-                pending: Number(statsRow.pending || 0),
-                rejected: Number(statsRow.rejected || 0),
-                totalPoints,
-                year1and2Points: year12,
-                year3and4Points: year34,
-                pointsRequired: 100,
-                year12Required: 40,
-                isQualified: totalPoints >= 100 && year12 >= 40,
+                ...compliance,
                 byCategory,
                 byLevel,
             },
