@@ -4,7 +4,7 @@
     "rewrites": [
         {
             "source": "/(.*)",
-            "destination": "/spa"
+            "destination": "/index.html"
         }
     ],
     "headers": [
