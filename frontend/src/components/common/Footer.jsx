@@ -129,7 +129,7 @@ const Footer = () => {
                             {' '}Built by{' '}
                             <a href="https://github.com/RiteshKumar2e" target="_blank" rel="noopener noreferrer">Ritesh Kumar</a>
                             {' '}&amp;{' '}
-                            <span className="footer-built-name">Gourav Kumar Pandey</span>
+                            <a href="https://github.com/Gouravkumarpandey" target="_blank" rel="noopener noreferrer">Gourav Kumar Pandey</a>
                         </span>
                     </div>
                 </div>
