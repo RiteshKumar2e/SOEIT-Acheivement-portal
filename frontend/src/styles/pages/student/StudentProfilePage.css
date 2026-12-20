@@ -122,6 +122,11 @@
         gap: 1.25rem !important;
     }
 
+    .form-fields-grid > .form-group {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
     .span-full-res {
         grid-column: span 1 !important;
     }

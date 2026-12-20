@@ -224,12 +224,12 @@ const ProfilePage = () => {
                                             <label className="form-label field-label-res">University Name</label>
                                             <input className="form-control" style={{ height: '52px', borderRadius: '12px', fontWeight: 700 }} value={form.universityName || 'Arka Jain University, Jamshedpur'} readOnly />
                                         </div>
-                                        <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                                        <div className="form-group span-full-res">
                                             <label className="form-label field-label-res">Batch (Start Month & Year) *</label>
-                                            <div style={{ display: 'flex', gap: '0.75rem' }}>
+                                            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                                                 <select
                                                     className="form-control"
-                                                    style={{ height: '52px', borderRadius: '12px', fontWeight: 700, flex: 1 }}
+                                                    style={{ height: '52px', borderRadius: '12px', fontWeight: 700, flex: '1 1 120px', minWidth: 0 }}
                                                     value={form.batchMonth}
                                                     onChange={e => setForm(p => ({ ...p, batchMonth: e.target.value }))}
                                                 >
@@ -240,7 +240,7 @@ const ProfilePage = () => {
                                                 </select>
                                                 <select
                                                     className="form-control"
-                                                    style={{ height: '52px', borderRadius: '12px', fontWeight: 700, flex: 1 }}
+                                                    style={{ height: '52px', borderRadius: '12px', fontWeight: 700, flex: '1 1 120px', minWidth: 0 }}
                                                     value={form.batchYear}
                                                     onChange={e => setForm(p => ({ ...p, batchYear: e.target.value }))}
                                                 >
