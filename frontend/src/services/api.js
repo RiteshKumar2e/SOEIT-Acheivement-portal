@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://soeit-acheivement-portal-backend.vercel.app';
+// In local dev, use Vite's same-origin proxy (vite.config.js) to reach the deployed backend with no CORS errors.
+const API_URL = import.meta.env.DEV
+    ? ''
+    : (import.meta.env.VITE_API_URL || 'https://soeit-acheivement-portal-backend.vercel.app');
 export const API_BASE_URL = API_URL.endsWith('/api') ? API_URL : `${API_URL}/api`;
 export const STATIC_BASE_URL = API_URL.endsWith('/api') ? API_URL.replace(/\/api$/, '') : API_URL;
 
