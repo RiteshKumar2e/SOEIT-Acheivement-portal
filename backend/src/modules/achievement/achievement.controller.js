@@ -16,7 +16,9 @@ const {
     computeStudentCompliance,
 } = require('../../utils/scoring');
 
-const FIELD_LIMITS = { title: 200, category: 100, description: 5000, level: 100, institution: 200, tags: 500 };
+const { facultyScope } = require('../../middleware/auth');
+
+const FIELD_LIMITS ={ title: 200, category: 100, description: 5000, level: 100, institution: 200, tags: 500 };
 
 /** Validates achievement fields. `partial` = only check the fields that are present. Returns an error or null. */
 const validateAchievement = (body, partial = false) => {
@@ -27,6 +29,17 @@ const validateAchievement = (body, partial = false) => {
     }
     for (const f of ['institution', 'tags']) {
         if (body[f] !== undefined && body[f] !== null && typeof body[f] !== 'string') return `Invalid ${f}`;
+    }
+    for (const f of ['activityCode', 'durationHours', 'durationWeeks']) {
+        const v = body[f];
+        if (v === undefined || v === null || v === '') continue;
+        const n = Number(v);
+        if (typeof v === 'object' || !Number.isFinite(n) || n < 0 || n > 10000) return `Invalid ${f}`;
+        if (f === 'activityCode' && !Number.isInteger(n)) return 'Invalid activityCode';
+    }
+    for (const f of ['prizePosition', 'role']) {
+        const v = body[f];
+        if (v !== undefined && v !== null && (typeof v !== 'string' || v.length > 60)) return `Invalid ${f}`;
     }
     const tooLong = firstTooLong(body, FIELD_LIMITS);
     if (tooLong) return `${tooLong} is too long`;
@@ -65,7 +78,7 @@ exports.getGuidelines = async (req, res) => {
 // @route   POST /api/achievements
 exports.createAchievement = async (req, res, next) => {
     try {
-        const { title, category, description, level, date, institution, tags, isPublic, durationHours, durationWeeks, activityCode, prizePosition } = req.body;
+        const { title, category, description, level, date, institution, tags, isPublic, durationHours, durationWeeks, activityCode, prizePosition, role } = req.body;
 
         const invalid = validateAchievement(req.body);
         if (invalid) return res.status(400).json({ success: false, message: invalid });
@@ -80,6 +93,7 @@ exports.createAchievement = async (req, res, next) => {
             durationWeeks,
             activityCode,
             prizePosition,
+            role,
         });
         if (!scoring.durationValid && scoring.validationError) {
             return res.status(400).json({ success: false, message: scoring.validationError });
@@ -119,7 +133,7 @@ exports.createAchievement = async (req, res, next) => {
             isPublic: isPublic !== undefined ? isPublic : true,
             proofFiles,
             certificateUrl: proofFiles.length > 0 ? proofFiles[0].url : '',
-            durationHours, durationWeeks, activityCode, prizePosition,
+            durationHours, durationWeeks, activityCode, prizePosition, role,
         });
 
         // Invalidate caches
@@ -227,6 +241,10 @@ exports.getAchievement = async (req, res, next) => {
         if (achievement.studentId !== req.user.id && !['admin', 'faculty'].includes(req.user.role)) {
             return res.status(403).json({ success: false, message: 'Not authorized' });
         }
+        const scope = facultyScope(req);
+        if (scope && achievement.studentId !== req.user.id && achievement.student?.department !== scope) {
+            return res.status(403).json({ success: false, message: 'Not authorized' });
+        }
 
         res.status(200).json({ success: true, data: achievement });
     } catch (error) {
@@ -255,6 +273,15 @@ exports.updateAchievement = async (req, res, next) => {
             if (req.body[f] !== undefined) updates[f] = typeof req.body[f] === 'string' ? req.body[f].trim() : req.body[f];
         }
         if (typeof req.body.tags === 'string') updates.tags = req.body.tags.split(',').map(t => t.trim()).filter(Boolean).slice(0, 20);
+        for (const f of ['activityCode', 'durationHours', 'durationWeeks', 'prizePosition', 'role']) {
+            if (req.body[f] !== undefined) updates[f] = req.body[f];
+        }
+
+        // The edited record must still satisfy the official rules (duration, activity/segment match).
+        const scoring = calculatePointsDetailed({ ...achievement, ...updates });
+        if (!scoring.durationValid && scoring.validationError) {
+            return res.status(400).json({ success: false, message: scoring.validationError });
+        }
 
         if (req.files && req.files.length > 0) {
             // New proof files are stored in the database like on create (previously they were lost).

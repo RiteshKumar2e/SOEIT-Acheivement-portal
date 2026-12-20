@@ -14,6 +14,8 @@ const pointsMap = {
 
 // Form uploads send booleans as text, so "false" and "0" must count as false.
 const isTrue = (v) => v === true || v === 1 || v === 'true' || v === '1';
+const numOrNull = (v) => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const strOrNull = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null);
 
 const rowToAchievement = (row) => {
     if (!row) return null;
@@ -36,6 +38,11 @@ const rowToAchievement = (row) => {
         isPublic: row.is_public === 1 || row.is_public === true,
         tags: (() => { try { return JSON.parse(row.tags || '[]'); } catch { return []; } })(),
         points: row.points || 0,
+        activityCode: row.activity_code ?? null,
+        durationHours: row.duration_hours ?? null,
+        durationWeeks: row.duration_weeks ?? null,
+        prizePosition: row.prize_position || '',
+        role: row.activity_role || '',
         createdAt: row.created_at ? new Date(row.created_at) : null,
         updatedAt: row.updated_at ? new Date(row.updated_at) : null,
 
@@ -127,8 +134,9 @@ const Achievement = {
         await db.execute({
             sql: `INSERT INTO achievements
                     (id, student_id, title, category, description, level, date,
-                     institution, certificate_url, proof_files, status, is_public, tags, points)
-                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+                     institution, certificate_url, proof_files, status, is_public, tags, points,
+                     activity_code, duration_hours, duration_weeks, prize_position, activity_role)
+                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
             args: [
                 id,
                 data.studentId,
@@ -144,6 +152,11 @@ const Achievement = {
                 data.isPublic !== undefined ? (isTrue(data.isPublic) ? 1 : 0) : 1,
                 JSON.stringify(data.tags || []),
                 pts,
+                numOrNull(data.activityCode),
+                numOrNull(data.durationHours),
+                numOrNull(data.durationWeeks),
+                strOrNull(data.prizePosition),
+                strOrNull(data.role),
             ],
         });
 
@@ -239,8 +252,11 @@ const Achievement = {
             certificateUrl: 'certificate_url', proofFiles: 'proof_files',
             status: 'status', remarks: 'remarks', verifiedBy: 'verified_by',
             verifiedAt: 'verified_at', isPublic: 'is_public', tags: 'tags',
-            points: 'points',
+            points: 'points', activityCode: 'activity_code', durationHours: 'duration_hours',
+            durationWeeks: 'duration_weeks', prizePosition: 'prize_position', role: 'activity_role',
         };
+        const numCols = new Set(['activity_code', 'duration_hours', 'duration_weeks']);
+        const textCols = new Set(['prize_position', 'activity_role']);
 
         const setParts = [];
         const args = [];
@@ -252,12 +268,15 @@ const Achievement = {
             if (col === 'is_public') args.push(isTrue(val) ? 1 : 0);
             else if (col === 'proof_files' || col === 'tags') args.push(JSON.stringify(val));
             else if (col === 'date' || col === 'verified_at') args.push(val ? new Date(val).toISOString() : null);
+            else if (numCols.has(col)) args.push(numOrNull(val));
+            else if (textCols.has(col)) args.push(strOrNull(val));
             else args.push(val ?? null);
         }
 
         if (setParts.length) {
-            // Recalculate points if category or level updated
-            if (updates.category || updates.level || updates.title || updates.description) {
+            // Recalculate points whenever any scoring input changed
+            const scoringKeys = ['category', 'level', 'title', 'description', 'activityCode', 'durationHours', 'durationWeeks', 'prizePosition', 'role'];
+            if (scoringKeys.some((k) => updates[k] !== undefined) && updates.points === undefined) {
                 const current = await Achievement.findById(id);
                 if (current) {
                     const newData = { ...current, ...updates };

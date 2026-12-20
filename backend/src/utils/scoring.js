@@ -77,7 +77,7 @@ const ACTIVITY_CATALOG = [
     { code: 26, section: 'B', segment: 'Professional Self Initiatives', name: 'Industrial / Exhibition Visits', points: 5, maxLimit: 10, evidence: 'Visit report / faculty attendance proof' },
 
     // ── SECTION B: Entrepreneurship & Innovation (Sl No 27-37) ──────────────
-    { code: 27, section: 'B', segment: 'Entrepreneurship', name: 'Foreign Language / Start-up Registered (Officially Registered)', points: 60, maxLimit: 60, evidence: 'Certificate of incorporation / DPIIT registration' },
+    { code: 27, section: 'B', segment: 'Entrepreneurship', name: 'Start-up Registered (Officially Registered)', points: 60, maxLimit: 60, evidence: 'Certificate of incorporation / DPIIT registration' },
     { code: 28, section: 'B', segment: 'Entrepreneurship', name: 'Patent Filed', points: 30, maxLimit: 30, evidence: 'Patent filing receipt / application number' },
     { code: 29, section: 'B', segment: 'Entrepreneurship', name: 'Patent Published', points: 35, maxLimit: 35, evidence: 'Patent journal publication proof' },
     { code: 30, section: 'B', segment: 'Entrepreneurship', name: 'Patent Approved / Granted', points: 50, maxLimit: 50, evidence: 'Official patent grant certificate' },
@@ -170,40 +170,53 @@ const calculatePointsDetailed = (data = {}) => {
     const durationWeeks = toSafeNumber(data?.durationWeeks);
     const activityCode = toSafeNumber(data?.activityCode);
     const prizePosition = toSafeString(data?.prizePosition);
+    const role = toSafeString(data?.role).toLowerCase();
 
     const combinedText = `${title} ${description}`.toLowerCase();
     const lowerTitle = title.toLowerCase();
     const idx = getLevelIndex(level);
+    const fail = (validationError, code = null) => ({ points: 0, basePoints: 0, prizeBonus: 0, activityCode: code, section: code ? CATALOG_BY_CODE.get(code)?.section || null : null, segment: category, maxLimit: code ? CATALOG_BY_CODE.get(code)?.maxLimit || 0 : 0, durationValid: false, validationError });
 
     // Reject negative duration inputs cleanly
-    if (durationHours !== null && durationHours < 0) {
-        return { points: 0, basePoints: 0, prizeBonus: 0, activityCode: null, section: null, segment: category, maxLimit: 0, durationValid: false, validationError: 'Duration hours cannot be negative' };
+    if (durationHours !== null && durationHours < 0) return fail('Duration hours cannot be negative');
+    if (durationWeeks !== null && durationWeeks < 0) return fail('Duration weeks cannot be negative');
+
+    // An explicitly chosen activity (Sl No) always wins over keyword guessing, but it must be a real
+    // entry of the chosen segment: a Sports entry can never claim Section A or Entrepreneurship points.
+    if (activityCode !== null) {
+        const entry = Number.isInteger(activityCode) ? CATALOG_BY_CODE.get(activityCode) : null;
+        if (!entry) return fail('Unknown activity. Choose one of the official activities (Sl No 1-38).');
+        if (category && entry.segment !== category) return fail(`Activity ${activityCode} does not belong to ${category}`);
+        // With an explicit activity the official duration evidence is mandatory.
+        if (entry.minDurationHours && durationHours === null) return fail(`${entry.name} requires the duration in hours`, activityCode);
+        if (activityCode === 25 && durationHours !== null && durationHours < 40) return fail('Industrial Training / Internship requires at least 5 full days (40 hours)', 25);
+        if (entry.minDurationWeeks && durationWeeks === null) return fail('Community Outreach requires the duration in weeks', activityCode);
     }
-    if (durationWeeks !== null && durationWeeks < 0) {
-        return { points: 0, basePoints: 0, prizeBonus: 0, activityCode: null, section: null, segment: category, maxLimit: 0, durationValid: false, validationError: 'Duration weeks cannot be negative' };
-    }
+    // Keyword guessing only applies to legacy submissions that did not pick an activity.
+    const infer = activityCode === null;
 
     // ── SECTION A (Mandatory, Sl No 1-5) ────────────────────────────────────
-    if (activityCode === 1 || (category === 'Communication Skills' && (hasAnyWord(combinedText, ['level 1', 'level-1', 'level i', 'part 1'])))) {
+    if (activityCode === 1 || (infer && category === 'Communication Skills' && (hasAnyWord(combinedText, ['level 1', 'level-1', 'level i', 'part 1'])))) {
         return { points: 5, basePoints: 5, prizeBonus: 0, activityCode: 1, section: 'A', segment: 'Communication Skills', maxLimit: 5, durationValid: true };
     }
-    if (activityCode === 2 || (category === 'Communication Skills' && (hasAnyWord(combinedText, ['level 2', 'level-2', 'level ii', 'part 2'])))) {
+    if (activityCode === 2 || (infer && category === 'Communication Skills' && (hasAnyWord(combinedText, ['level 2', 'level-2', 'level ii', 'part 2'])))) {
         return { points: 5, basePoints: 5, prizeBonus: 0, activityCode: 2, section: 'A', segment: 'Communication Skills', maxLimit: 5, durationValid: true };
     }
-    if (category === 'Communication Skills' || hasWord(lowerTitle, 'communicative english')) {
+    if (infer && (category === 'Communication Skills' || hasWord(lowerTitle, 'communicative english'))) {
         return { points: 5, basePoints: 5, prizeBonus: 0, activityCode: hasAnyWord(combinedText, ['level 2', 'level ii']) ? 2 : 1, section: 'A', segment: 'Communication Skills', maxLimit: 5, durationValid: true };
     }
-    if (activityCode === 3 || category === 'Hardware Skills' || hasWord(lowerTitle, 'hardware lab')) {
+    if (activityCode === 3 || (infer && (category === 'Hardware Skills' || hasWord(lowerTitle, 'hardware lab')))) {
         return { points: 5, basePoints: 5, prizeBonus: 0, activityCode: 3, section: 'A', segment: 'Hardware Skills', maxLimit: 5, durationValid: true };
     }
-    if (activityCode === 4 || (category === 'Technical Skill Development' && hasAnyWord(lowerTitle, ['simulation', 'matlab', 'cad', 'p-spice', 'pspice', 'ansys', 'proteus', 'simulink']))) {
+    if (activityCode === 4 || (infer && category === 'Technical Skill Development' && hasAnyWord(lowerTitle, ['simulation', 'matlab', 'cad', 'p-spice', 'pspice', 'ansys', 'proteus', 'simulink']))) {
         if (durationHours !== null && durationHours < 10) {
             return { points: 0, basePoints: 0, prizeBonus: 0, activityCode: 4, section: 'A', segment: 'Technical Skill Development', maxLimit: 5, durationValid: false, validationError: 'Simulation Software requires at least 10 hours' };
         }
         return { points: 5, basePoints: 5, prizeBonus: 0, activityCode: 4, section: 'A', segment: 'Technical Skill Development', maxLimit: 5, durationValid: true };
     }
-    if (activityCode === 5 || category === 'Technical Skill Development') {
-        if (durationHours !== null && durationHours < 30 && hasAnyWord(combinedText, ['skill development program', 'sdp', '30 hrs', '30 hours'])) {
+    if (activityCode === 5 || (infer && category === 'Technical Skill Development')) {
+        // A stated duration under 30 hours never earns the SDP points, whatever the title says.
+        if (durationHours !== null && durationHours < 30) {
             return { points: 0, basePoints: 0, prizeBonus: 0, activityCode: 5, section: 'A', segment: 'Technical Skill Development', maxLimit: 15, durationValid: false, validationError: 'Skill Development Program requires at least 30 hours' };
         }
         return { points: 15, basePoints: 15, prizeBonus: 0, activityCode: 5, section: 'A', segment: 'Technical Skill Development', maxLimit: 15, durationValid: true };
@@ -226,7 +239,7 @@ const calculatePointsDetailed = (data = {}) => {
             const base = { 1: 8, 2: 15, 3: 25, 4: 40, 5: 60 }[idx] || 8;
             const bonus = getPrizeBonus(idx, lowerTitle, prizePosition);
             const maxLimit = idx >= 4 ? 80 : 60;
-            const code = hasAnyWord(lowerTitle, ['chess', 'carrom', 'badminton', 'table tennis', 'indoor', 'athletics']) ? 8 : 7;
+            const code = activityCode ?? (hasAnyWord(lowerTitle, ['chess', 'carrom', 'badminton', 'table tennis', 'indoor', 'athletics']) ? 8 : 7);
             return { points: Math.min(base + bonus, maxLimit), basePoints: base, prizeBonus: bonus, activityCode: code, section: 'B', segment: category, maxLimit, durationValid: true };
         }
 
@@ -235,7 +248,8 @@ const calculatePointsDetailed = (data = {}) => {
             const bonus = getPrizeBonus(idx, lowerTitle, prizePosition);
             const maxLimit = idx >= 4 ? 80 : 60;
             let code = 10;
-            if (hasAnyWord(lowerTitle, ['music', 'singing', 'song', 'band', 'instrumental', 'vocal'])) code = 9;
+            if (activityCode) code = activityCode;
+            else if (hasAnyWord(lowerTitle, ['music', 'singing', 'song', 'band', 'instrumental', 'vocal'])) code = 9;
             else if (hasAnyWord(lowerTitle, ['literary', 'debate', 'essay', 'poetry', 'elocution', 'writing', 'quiz'])) code = 11;
             return { points: Math.min(base + bonus, maxLimit), basePoints: base, prizeBonus: bonus, activityCode: code, section: 'B', segment: category, maxLimit, durationValid: true };
         }
@@ -243,95 +257,103 @@ const calculatePointsDetailed = (data = {}) => {
         case 'Leadership & Management': { // Sl No 12-15
             let pts = 5;
             let code = 14;
+            // An explicitly chosen role is scored from the official role table of that activity.
+            const entry = activityCode ? CATALOG_BY_CODE.get(activityCode) : null;
+            if (entry && !role) return fail(`Choose your role for ${entry.name}`, activityCode);
+            if (entry) {
+                if (!(role in entry.roles)) return fail(`"${role}" is not an official role for ${entry.name}`, activityCode);
+                return { points: entry.roles[role], basePoints: entry.roles[role], prizeBonus: 0, activityCode, section: 'B', segment: category, maxLimit: 30, durationValid: true };
+            }
             if (hasAnyWord(lowerTitle, ['chairman', 'chairperson', 'president'])) { pts = 30; code = 12; }
             else if (hasAnyWord(lowerTitle, ['secretary', 'editor', 'treasurer'])) { pts = 25; code = 12; }
             else if (hasWord(lowerTitle, 'core coordinator')) { pts = 15; code = 14; }
             else if (hasWord(lowerTitle, 'sub coordinator')) { pts = 10; code = 14; }
             else if (hasAnyWord(lowerTitle, ['member', 'board', 'senate', 'council'])) { pts = 15; code = 15; }
             else if (hasAnyWord(lowerTitle, ['class representative', 'cr', 'representative'])) { pts = 10; code = 15; }
+            if (activityCode) code = activityCode;
             return { points: pts, basePoints: pts, prizeBonus: 0, activityCode: code, section: 'B', segment: category, maxLimit: 30, durationValid: true };
         }
 
         case 'Professional Self Initiatives': { // Sl No 16-26
             const isIitNit = hasAnyWord(combinedText, ['iit', 'iits', 'nit', 'nits']);
-            const hasRecognition = hasAnyWord(combinedText, ['best', 'recognition', 'award', 'prize', 'winner', 'first', '1st']);
+            const hasRecognition = !!prizePosition || hasAnyWord(combinedText, ['best', 'recognition', 'award', 'prize', 'winner', 'first', '1st']);
 
             // Explicit code override if provided (16-26)
-            if (activityCode === 16 || hasAnyWord(lowerTitle, ['tech fest', 'techfest', 'tech quiz', 'hackathon', 'coding contest', 'fest', 'quiz'])) {
+            if (activityCode === 16 || (infer && hasAnyWord(lowerTitle, ['tech fest', 'techfest', 'tech quiz', 'hackathon', 'coding contest', 'fest', 'quiz']))) {
                 const pts = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50 }[idx] || 10;
                 return { points: pts, basePoints: pts, prizeBonus: 0, activityCode: 16, section: 'B', segment: category, maxLimit: 50, durationValid: true };
             }
-            if (activityCode === 17 || hasAnyWord(lowerTitle, ['mooc', 'nptel', 'swayam', 'coursera', 'edx'])) {
+            if (activityCode === 17 || (infer && hasAnyWord(lowerTitle, ['mooc', 'nptel', 'swayam', 'coursera', 'edx']))) {
                 return { points: 50, basePoints: 50, prizeBonus: 0, activityCode: 17, section: 'B', segment: category, maxLimit: 50, durationValid: true };
             }
-            if (activityCode === 18 || hasAnyWord(lowerTitle, ['toefl', 'ielts', 'bec', 'foreign language', 'german', 'french', 'japanese', 'spanish', 'language'])) {
+            if (activityCode === 18 || (infer && hasAnyWord(lowerTitle, ['toefl', 'ielts', 'bec', 'foreign language', 'german', 'french', 'japanese', 'spanish', 'language']))) {
                 return { points: 50, basePoints: 50, prizeBonus: 0, activityCode: 18, section: 'B', segment: category, maxLimit: 50, durationValid: true };
             }
-            if (activityCode === 19 || hasAnyWord(lowerTitle, ['society', 'ieee', 'asme', 'acm', 'csi', 'iete', 'iste'])) {
+            if (activityCode === 19 || (infer && hasAnyWord(lowerTitle, ['society', 'ieee', 'asme', 'acm', 'csi', 'iete', 'iste']))) {
                 const pts = { 1: 10, 2: 15, 3: 20, 4: 30, 5: 40 }[idx] || 10;
                 return { points: pts, basePoints: pts, prizeBonus: 0, activityCode: 19, section: 'B', segment: category, maxLimit: 40, durationValid: true };
             }
             // Paper / Poster MUST be checked BEFORE generic conference/seminar so "Paper Presentation at IIT Conference" gets 20/30!
-            if (activityCode === 21 || (isIitNit && hasWord(lowerTitle, 'paper'))) {
+            if (activityCode === 21 || (infer && (isIitNit && hasWord(lowerTitle, 'paper')))) {
                 const pts = hasRecognition ? 30 : 20;
                 return { points: pts, basePoints: 20, prizeBonus: pts - 20, activityCode: 21, section: 'B', segment: category, maxLimit: 30, durationValid: true };
             }
-            if (activityCode === 22 || (isIitNit && hasWord(lowerTitle, 'poster'))) {
+            if (activityCode === 22 || (infer && (isIitNit && hasWord(lowerTitle, 'poster')))) {
                 const pts = hasRecognition ? 20 : 10;
                 return { points: pts, basePoints: 10, prizeBonus: pts - 10, activityCode: 22, section: 'B', segment: category, maxLimit: 20, durationValid: true };
             }
-            if (activityCode === 20 || (isIitNit && hasAnyWord(lowerTitle, ['conference', 'seminar', 'webinar', 'workshop', 'symposium']))) {
+            if (activityCode === 20 || (infer && (isIitNit && hasAnyWord(lowerTitle, ['conference', 'seminar', 'webinar', 'workshop', 'symposium'])))) {
                 return { points: 15, basePoints: 15, prizeBonus: 0, activityCode: 20, section: 'B', segment: category, maxLimit: 20, durationValid: true };
             }
-            if (activityCode === 23 || hasWord(lowerTitle, 'paper')) {
+            if (activityCode === 23 || (infer && hasWord(lowerTitle, 'paper'))) {
                 const pts = hasRecognition ? 10 : 8;
                 return { points: pts, basePoints: 8, prizeBonus: pts - 8, activityCode: 23, section: 'B', segment: category, maxLimit: 20, durationValid: true };
             }
-            if (activityCode === 24 || hasWord(lowerTitle, 'poster')) {
+            if (activityCode === 24 || (infer && hasWord(lowerTitle, 'poster'))) {
                 const pts = hasRecognition ? 6 : 4;
                 return { points: pts, basePoints: 4, prizeBonus: pts - 4, activityCode: 24, section: 'B', segment: category, maxLimit: 10, durationValid: true };
             }
-            if (activityCode === 25 || hasAnyWord(lowerTitle, ['internship', 'industrial training', 'training'])) {
+            if (activityCode === 25 || (infer && hasAnyWord(lowerTitle, ['internship', 'industrial training', 'training']))) {
                 return { points: 20, basePoints: 20, prizeBonus: 0, activityCode: 25, section: 'B', segment: category, maxLimit: 20, durationValid: true };
             }
-            if (activityCode === 26 || hasAnyWord(lowerTitle, ['visit', 'exhibition', 'industrial visit'])) {
+            if (activityCode === 26 || (infer && hasAnyWord(lowerTitle, ['visit', 'exhibition', 'industrial visit']))) {
                 return { points: 5, basePoints: 5, prizeBonus: 0, activityCode: 26, section: 'B', segment: category, maxLimit: 10, durationValid: true };
             }
             return { points: 10, basePoints: 10, prizeBonus: 0, activityCode: null, section: 'B', segment: category, maxLimit: 50, durationValid: true, notes: 'General Professional Self Initiative fallback' };
         }
 
         case 'Entrepreneurship': { // Sl No 27-37
-            if (activityCode === 27 || hasAnyWord(lowerTitle, ['startup registered', 'start-up registered', 'company registered', 'incorporated'])) {
+            if (activityCode === 27 || (infer && hasAnyWord(lowerTitle, ['startup registered', 'start-up registered', 'company registered', 'incorporated']))) {
                 return { points: 60, basePoints: 60, prizeBonus: 0, activityCode: 27, section: 'B', segment: category, maxLimit: 60, durationValid: true };
             }
-            if (activityCode === 31 || (hasWord(lowerTitle, 'patent') && hasWord(lowerTitle, 'licensed'))) {
+            if (activityCode === 31 || (infer && (hasWord(lowerTitle, 'patent') && hasWord(lowerTitle, 'licensed')))) {
                 return { points: 80, basePoints: 80, prizeBonus: 0, activityCode: 31, section: 'B', segment: category, maxLimit: 80, durationValid: true };
             }
-            if (activityCode === 30 || (hasWord(lowerTitle, 'patent') && hasAnyWord(lowerTitle, ['approved', 'granted']))) {
+            if (activityCode === 30 || (infer && (hasWord(lowerTitle, 'patent') && hasAnyWord(lowerTitle, ['approved', 'granted'])))) {
                 return { points: 50, basePoints: 50, prizeBonus: 0, activityCode: 30, section: 'B', segment: category, maxLimit: 50, durationValid: true };
             }
-            if (activityCode === 29 || (hasWord(lowerTitle, 'patent') && hasWord(lowerTitle, 'published'))) {
+            if (activityCode === 29 || (infer && (hasWord(lowerTitle, 'patent') && hasWord(lowerTitle, 'published')))) {
                 return { points: 35, basePoints: 35, prizeBonus: 0, activityCode: 29, section: 'B', segment: category, maxLimit: 35, durationValid: true };
             }
-            if (activityCode === 28 || hasWord(lowerTitle, 'patent')) {
+            if (activityCode === 28 || (infer && hasWord(lowerTitle, 'patent'))) {
                 return { points: 30, basePoints: 30, prizeBonus: 0, activityCode: 28, section: 'B', segment: category, maxLimit: 30, durationValid: true };
             }
-            if (activityCode === 35 || hasAnyWord(lowerTitle, ['venture', 'venture capital', 'funding'])) {
+            if (activityCode === 35 || (infer && hasAnyWord(lowerTitle, ['venture', 'venture capital', 'funding']))) {
                 return { points: 80, basePoints: 80, prizeBonus: 0, activityCode: 35, section: 'B', segment: category, maxLimit: 80, durationValid: true };
             }
-            if (activityCode === 36 || hasAnyWord(lowerTitle, ['startup employment', 'start-up employment', 'employment generation'])) {
+            if (activityCode === 36 || (infer && hasAnyWord(lowerTitle, ['startup employment', 'start-up employment', 'employment generation']))) {
                 return { points: 80, basePoints: 80, prizeBonus: 0, activityCode: 36, section: 'B', segment: category, maxLimit: 80, durationValid: true };
             }
-            if (activityCode === 32 || hasWord(lowerTitle, 'prototype')) {
+            if (activityCode === 32 || (infer && hasWord(lowerTitle, 'prototype'))) {
                 return { points: 60, basePoints: 60, prizeBonus: 0, activityCode: 32, section: 'B', segment: category, maxLimit: 60, durationValid: true };
             }
-            if (activityCode === 33 || hasAnyWord(lowerTitle, ['product award', 'award', 'awards'])) {
+            if (activityCode === 33 || (infer && hasAnyWord(lowerTitle, ['product award', 'award', 'awards']))) {
                 return { points: 60, basePoints: 60, prizeBonus: 0, activityCode: 33, section: 'B', segment: category, maxLimit: 60, durationValid: true };
             }
-            if (activityCode === 37 || hasAnyWord(lowerTitle, ['societal innovation', 'societal innovations', 'social innovation'])) {
+            if (activityCode === 37 || (infer && hasAnyWord(lowerTitle, ['societal innovation', 'societal innovations', 'social innovation']))) {
                 return { points: 50, basePoints: 50, prizeBonus: 0, activityCode: 37, section: 'B', segment: category, maxLimit: 50, durationValid: true };
             }
-            if (activityCode === 34 || hasAnyWord(lowerTitle, ['innovative technology', 'innovations', 'technology developed'])) {
+            if (activityCode === 34 || (infer && hasAnyWord(lowerTitle, ['innovative technology', 'innovations', 'technology developed']))) {
                 return { points: 60, basePoints: 60, prizeBonus: 0, activityCode: 34, section: 'B', segment: category, maxLimit: 60, durationValid: true };
             }
             // Do NOT award 60 points for an unverified/unrecognized Entrepreneurship entry!
@@ -395,9 +417,14 @@ const computeStudentCompliance = (achievements = [], batch = null) => {
     const pending = achievements.filter((a) => a && a.status === 'pending');
     const rejected = achievements.filter((a) => a && a.status === 'rejected');
 
-    let totalPoints = 0; // Uncapped sum of all legitimate approved points
+    // totalPoints = points that count towards the 100-point requirement: every activity's official
+    // maximum limit applies across ALL of the student's records (five MOOCs are still 50, not 250).
+    // earnedPoints = plain sum of approved awards, kept so no legitimately awarded point is hidden.
+    let totalPoints = 0;
+    let earnedPoints = 0;
     let year1and2Points = 0;
     let year3and4Points = 0;
+    const usedByActivity = new Map();
 
     // Section A tracking (Sl No 1-5)
     const sectionAMap = {
@@ -410,11 +437,26 @@ const computeStudentCompliance = (achievements = [], batch = null) => {
 
     const segmentTotals = {};
 
-    for (const ach of approved) {
-        const pts = Math.max(0, Math.trunc(Number(ach.points) || 0));
+    // Oldest first, so the earliest records fill an activity's limit (stable year-wise split).
+    const ordered = [...approved].sort((x, y) => {
+        const dx = new Date(x.date).getTime() || 0;
+        const dy = new Date(y.date).getTime() || 0;
+        return dx - dy;
+    });
+
+    for (const ach of ordered) {
+        const awarded = Math.max(0, Math.trunc(Number(ach.points) || 0));
+        earnedPoints += awarded;
+
+        const detailed = calculatePointsDetailed(ach);
+        const cat = toSafeString(ach.category) || 'Uncategorized';
+        const key = detailed.activityCode ? `code:${detailed.activityCode}` : `segment:${cat}`;
+        const cap = detailed.maxLimit > 0 ? detailed.maxLimit : Infinity;
+        const used = usedByActivity.get(key) || 0;
+        const pts = Math.min(awarded, Math.max(0, cap - used));
+        usedByActivity.set(key, used + pts);
         totalPoints += pts;
 
-        const cat = toSafeString(ach.category) || 'Uncategorized';
         segmentTotals[cat] = (segmentTotals[cat] || 0) + pts;
 
         if (isYear1Or2(ach.date, batch)) {
@@ -423,7 +465,6 @@ const computeStudentCompliance = (achievements = [], batch = null) => {
             year3and4Points += pts;
         }
 
-        const detailed = calculatePointsDetailed(ach);
         if (detailed.section === 'A' && detailed.activityCode && sectionAMap[detailed.activityCode]) {
             sectionAMap[detailed.activityCode].completed = true;
             sectionAMap[detailed.activityCode].earnedPoints += pts;
@@ -446,6 +487,8 @@ const computeStudentCompliance = (achievements = [], batch = null) => {
         pending: pending.length,
         rejected: rejected.length,
         totalPoints,
+        earnedPoints,
+        pointsOverActivityLimits: earnedPoints - totalPoints,
         year1and2Points,
         year3and4Points,
         pointsRequired,

@@ -90,6 +90,7 @@ export const authAPI = {
 
 // Achievement APIs
 export const achievementAPI = {
+    getGuidelines: () => API.get('/achievements/guidelines'),
     create: (data) => API.post('/achievements', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
     getMy: (params) => API.get('/achievements/my', { params }),
     getOne: (id) => API.get(`/achievements/${id}`),

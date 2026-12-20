@@ -129,8 +129,13 @@ fun StudentDashboard(nav: AppNav) {
                     Spacer(Modifier.width(6.dp))
                     Text("activity points", color = Color.White.copy(alpha = 0.75f), modifier = Modifier.padding(bottom = 6.dp))
                     Spacer(Modifier.weight(1f))
-                    Surface(color = if (s.qualified) Brand.SuccessBg else Color.White.copy(alpha = 0.12f), shape = RoundedCornerShape(50)) {
-                        Text(if (s.qualified) "Qualified" else "In progress", color = if (s.qualified) Brand.Success else Color.White,
+                    Surface(color = if (s.fullyCompliant || s.qualified) Brand.SuccessBg else Color.White.copy(alpha = 0.12f), shape = RoundedCornerShape(50)) {
+                        val badgeLabel = when {
+                            s.fullyCompliant -> "Compliant"
+                            s.qualified -> "Points met"
+                            else -> "In progress"
+                        }
+                        Text(badgeLabel, color = if (s.fullyCompliant || s.qualified) Brand.Success else Color.White,
                             style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                     }
                 }
@@ -161,12 +166,17 @@ fun StudentDashboard(nav: AppNav) {
         item {
             AppCard {
                 Text("Activity points progress", style = MaterialTheme.typography.titleMedium)
-                Text("Approved points under the AJU activity-points scheme.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (s.remainingTo100 > 0) "Approved points under the AJU activity-points scheme · ${s.remainingTo100} pts remaining to 100."
+                    else "Approved points under the AJU activity-points scheme · 100-point requirement met.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Spacer(Modifier.height(8.dp))
                 ProgressRow("Total points", s.totalPoints, s.pointsRequired, Brand.Navy)
                 ProgressRow("Years 1–2 points", s.year12Points, s.year12Required, Brand.Gold)
                 ProgressRow("Years 3–4 points", s.year34Points, (s.pointsRequired - s.year12Required).coerceAtLeast(1), Brand.Success)
+                ProgressRow("Section A mandatory (${s.sectionA.points}/35 pts)", s.sectionA.completedCount, s.sectionA.totalMandatory, Brand.NavyLight)
             }
         }
         item { SectionTitle("Quick actions") }

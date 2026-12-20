@@ -277,6 +277,11 @@ const StudentDashboard = () => {
                         <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
                             {Math.max(0, (stats?.stats?.pointsRequired ?? 100) - (stats?.stats?.totalPoints ?? 0))} pts remaining
                         </div>
+                        {(stats?.stats?.pointsOverActivityLimits ?? 0) > 0 && (
+                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                                {stats.stats.earnedPoints} pts awarded; {stats.stats.pointsOverActivityLimits} pts exceed per-activity limits and don't count
+                            </div>
+                        )}
                     </div>
                     <div style={{ padding: '1rem', background: 'var(--slate-50)', borderRadius: '12px', border: '1px solid var(--border-primary)' }}>
                         <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Years 1 & 2 Milestone</div>

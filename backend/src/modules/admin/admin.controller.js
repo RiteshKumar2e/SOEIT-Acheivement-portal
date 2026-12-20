@@ -12,6 +12,7 @@ const sendEmail = require('../../utils/sendEmail');
 const getEmailTemplate = require('../../utils/emailTemplates');
 const { clearCache } = require('../../utils/cache');
 const { calculatePointsDetailed, validatePointOverride } = require('../../utils/scoring');
+const { facultyScope } = require('../../middleware/auth');
 
 // @desc    Admin dashboard stats
 // @route   GET /api/admin/dashboard
@@ -69,7 +70,8 @@ exports.getDashboardStats = async (req, res, next) => {
 // @route   GET /api/admin/achievements/pending
 exports.getPendingAchievements = async (req, res, next) => {
     try {
-        const { page = 1, limit = 5000, category, department, search } = req.query;
+        const { page = 1, limit = 5000, category, search } = req.query;
+        const department = facultyScope(req) || req.query.department;
         const db = getDb();
         let sql = `
             SELECT
@@ -149,6 +151,13 @@ exports.verifyAchievement = async (req, res, next) => {
 
         const achievement = await Achievement.findById(req.params.id);
         if (!achievement) return res.status(404).json({ success: false, message: 'Achievement not found' });
+        const scope = facultyScope(req);
+        if (scope && achievement.student?.department !== scope) {
+            return res.status(403).json({ success: false, message: 'You can only verify achievements of your own department' });
+        }
+        if (achievement.studentId === req.user.id) {
+            return res.status(403).json({ success: false, message: 'You cannot verify your own achievement' });
+        }
 
         const previousStatus = achievement.status;
         const previousPoints = Number(achievement.points) || 0;
@@ -164,6 +173,11 @@ exports.verifyAchievement = async (req, res, next) => {
 
         // Single source of truth calculation + override validation
         const scoring = calculatePointsDetailed(achievement);
+        // A record that fails the official rules (e.g. missing duration) cannot be approved as-is,
+        // unless an administrator applies an audited correction.
+        if (action === 'approved' && scoring.validationError && !(req.user.role === 'admin' && hasOverrideAttempt)) {
+            return res.status(400).json({ success: false, message: `Cannot approve: ${scoring.validationError}` });
+        }
         let finalPoints = action === 'approved' ? scoring.points : previousPoints;
         let auditRemarks = remarks || '';
 
@@ -292,6 +306,8 @@ exports.verifyAchievement = async (req, res, next) => {
         clearCache('/api/admin/dashboard');
         clearCache('/api/admin/achievements');
         clearCache('/api/achievements/stats');
+        clearCache('/api/achievements/my');
+        clearCache(`/api/achievements/${req.params.id}`);
         clearCache('/api/achievements/public-students');
         if (updated && updated.studentId) {
             clearCache(`/api/achievements/portfolio/${updated.studentId}`);
@@ -307,7 +323,8 @@ exports.verifyAchievement = async (req, res, next) => {
 // @route   GET /api/admin/achievements
 exports.getAllAchievements = async (req, res, next) => {
     try {
-        const { page = 1, limit = 5000, status, category, department, search } = req.query;
+        const { page = 1, limit = 5000, status, category, search } = req.query;
+        const department = facultyScope(req) || req.query.department;
         const db = getDb();
         let sql = `
             SELECT
@@ -373,7 +390,8 @@ exports.getAllAchievements = async (req, res, next) => {
 // @route   GET /api/admin/students
 exports.getStudents = async (req, res, next) => {
     try {
-        const { page = 1, limit = 5000, department, search, batch, semester, section } = req.query;
+        const { page = 1, limit = 5000, search, batch, semester, section } = req.query;
+        const department = facultyScope(req) || req.query.department;
         const pageNum = clampInt(page, 1, 1, 100000);
         const limitNum = clampInt(limit, 5000, 1, 5000);
 

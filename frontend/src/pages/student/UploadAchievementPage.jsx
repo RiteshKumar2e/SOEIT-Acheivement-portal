@@ -1,5 +1,5 @@
 import '../../styles/pages/student/UploadAchievementPage.css';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { achievementAPI } from '../../services/api';
 import { Upload, X, File, Image, AlertCircle, CheckCircle, Award } from 'lucide-react';
@@ -21,7 +21,19 @@ const LEVELS = ['Level I (College)', 'Level II (Zonal)', 'Level III (State/Unive
 
 const UploadAchievementPage = () => {
     const navigate = useNavigate();
-    const [form, setForm] = useState({ title: '', category: '', description: '', level: '', date: '', institution: '', tags: '', isPublic: true, otherCategory: '', otherLevel: '' });
+    const [form, setForm] = useState({ title: '', category: '', description: '', level: '', date: '', institution: '', tags: '', isPublic: true, otherCategory: '', otherLevel: '', activityCode: '', durationHours: '', durationWeeks: '', prizePosition: '', role: '' });
+    // Official activity list (Sl No 1-38) comes from the backend, the single source of truth for points.
+    const [catalog, setCatalog] = useState([]);
+    useEffect(() => {
+        achievementAPI.getGuidelines().then(r => setCatalog(r.data?.catalog || [])).catch(() => setCatalog([]));
+    }, []);
+    const activities = catalog.filter(a => a.segment === form.category);
+    const activity = catalog.find(a => String(a.code) === String(form.activityCode));
+    const code = activity?.code;
+    const needsHours = !!activity?.minDurationHours || code === 25;
+    const needsWeeks = code === 38;
+    const hasPrize = (code >= 7 && code <= 11) || (code >= 21 && code <= 24);
+    const roles = activity?.roles ? Object.keys(activity.roles) : [];
     const [files, setFiles] = useState([]);
     const [dragging, setDragging] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -37,6 +49,10 @@ const UploadAchievementPage = () => {
         if (!form.level) e.level = 'Level is required';
         if (form.level === 'Other' && !form.otherLevel.trim()) e.otherLevel = 'Please specify level';
         if (!form.date) e.date = 'Date is required';
+        if (activities.length && !form.activityCode) e.activityCode = 'Choose the official activity';
+        if (needsHours && !(Number(form.durationHours) > 0)) e.durationHours = 'Duration in hours is required';
+        if (needsWeeks && !(Number(form.durationWeeks) > 0)) e.durationWeeks = 'Duration in weeks is required';
+        if (roles.length && !form.role) e.role = 'Choose your role';
         setErrors(e);
         return Object.keys(e).length === 0;
     };
@@ -65,7 +81,10 @@ const UploadAchievementPage = () => {
         if (submissionData.level === 'Other') submissionData.level = submissionData.otherLevel;
 
         Object.entries(submissionData).forEach(([k, v]) => {
-            if (k !== 'otherCategory' && k !== 'otherLevel') fd.append(k, v);
+            if (k === 'otherCategory' || k === 'otherLevel') return;
+            // Scoring fields are sent only when they apply to the chosen activity.
+            if (['activityCode', 'durationHours', 'durationWeeks', 'prizePosition', 'role'].includes(k) && v === '') return;
+            fd.append(k, v);
         });
         files.forEach(f => fd.append('proofFiles', f));
 
@@ -123,7 +142,7 @@ const UploadAchievementPage = () => {
                                         className={`form-control ${errors.category ? 'error' : ''}`}
                                         value={form.category}
                                         style={{ height: '52px' }}
-                                        onChange={e => setForm(p => ({ ...p, category: e.target.value }))}
+                                        onChange={e => setForm(p => ({ ...p, category: e.target.value, activityCode: '', durationHours: '', durationWeeks: '', prizePosition: '', role: '' }))}
                                     >
                                         <option value="">Select Category</option>
                                         {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -143,6 +162,74 @@ const UploadAchievementPage = () => {
                                     </select>
                                 </div>
                             </div>
+
+                            {activities.length > 0 && (
+                                <div className="form-group">
+                                    <label className="form-label" htmlFor="activityCode" style={{ fontWeight: 800 }}>Official Activity <span style={{ color: 'var(--error-500)' }}>*</span></label>
+                                    <select
+                                        id="activityCode"
+                                        className={`form-control ${errors.activityCode ? 'error' : ''}`}
+                                        value={form.activityCode}
+                                        style={{ height: '52px' }}
+                                        onChange={e => setForm(p => ({ ...p, activityCode: e.target.value, durationHours: '', durationWeeks: '', prizePosition: '', role: '' }))}
+                                    >
+                                        <option value="">Select Activity</option>
+                                        {activities.map(a => <option key={a.code} value={a.code}>{a.code}. {a.name}</option>)}
+                                    </select>
+                                    {errors.activityCode && <div className="input-error" style={{ fontWeight: 700, fontSize: '0.75rem' }}><AlertCircle size={14} />{errors.activityCode}</div>}
+                                    {activity && (
+                                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: '0.5rem' }}>
+                                            {activity.points ? `${activity.points} pts` : 'Points depend on level / role'} · max {activity.maxLimit} pts for this activity · Evidence: {activity.evidence}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {(needsHours || needsWeeks || hasPrize || roles.length > 0) && (
+                                <div className="form-fields-grid-res" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                                    {needsHours && (
+                                        <div className="form-group">
+                                            <label className="form-label" htmlFor="durationHours" style={{ fontWeight: 800 }}>Duration (hours) <span style={{ color: 'var(--error-500)' }}>*</span></label>
+                                            <input id="durationHours" type="number" min="0" step="0.5" className={`form-control ${errors.durationHours ? 'error' : ''}`} style={{ height: '52px' }}
+                                                placeholder={`At least ${activity?.minDurationHours || 40} hours`}
+                                                value={form.durationHours} onChange={e => setForm(p => ({ ...p, durationHours: e.target.value }))} />
+                                            {errors.durationHours && <div className="input-error" style={{ fontWeight: 700, fontSize: '0.75rem' }}><AlertCircle size={14} />{errors.durationHours}</div>}
+                                        </div>
+                                    )}
+                                    {needsWeeks && (
+                                        <div className="form-group">
+                                            <label className="form-label" htmlFor="durationWeeks" style={{ fontWeight: 800 }}>Duration (weeks) <span style={{ color: 'var(--error-500)' }}>*</span></label>
+                                            <input id="durationWeeks" type="number" min="0" step="1" className={`form-control ${errors.durationWeeks ? 'error' : ''}`} style={{ height: '52px' }}
+                                                placeholder="1 week = 10 pts, 2 weeks = 20 pts"
+                                                value={form.durationWeeks} onChange={e => setForm(p => ({ ...p, durationWeeks: e.target.value }))} />
+                                            {errors.durationWeeks && <div className="input-error" style={{ fontWeight: 700, fontSize: '0.75rem' }}><AlertCircle size={14} />{errors.durationWeeks}</div>}
+                                        </div>
+                                    )}
+                                    {hasPrize && (
+                                        <div className="form-group">
+                                            <label className="form-label" htmlFor="prizePosition" style={{ fontWeight: 800 }}>Prize / Recognition</label>
+                                            <select id="prizePosition" className="form-control" style={{ height: '52px' }}
+                                                value={form.prizePosition} onChange={e => setForm(p => ({ ...p, prizePosition: e.target.value }))}>
+                                                <option value="">Participation only</option>
+                                                <option value="1st">1st / Winner</option>
+                                                <option value="2nd">2nd / Runner-up</option>
+                                                <option value="3rd">3rd</option>
+                                            </select>
+                                        </div>
+                                    )}
+                                    {roles.length > 0 && (
+                                        <div className="form-group">
+                                            <label className="form-label" htmlFor="role" style={{ fontWeight: 800 }}>Your Role <span style={{ color: 'var(--error-500)' }}>*</span></label>
+                                            <select id="role" className={`form-control ${errors.role ? 'error' : ''}`} style={{ height: '52px' }}
+                                                value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))}>
+                                                <option value="">Select Role</option>
+                                                {roles.map(r => <option key={r} value={r}>{r.replace(/\b\w/g, c => c.toUpperCase())} ({activity.roles[r]} pts)</option>)}
+                                            </select>
+                                            {errors.role && <div className="input-error" style={{ fontWeight: 700, fontSize: '0.75rem' }}><AlertCircle size={14} />{errors.role}</div>}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
 
                             {(form.category === 'Other' || form.level === 'Other') && (
                                 <div className="form-fields-grid-res animate-slide-down" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.5rem' }}>

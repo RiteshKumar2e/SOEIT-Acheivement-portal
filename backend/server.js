@@ -133,6 +133,7 @@ app.use((req, res, next) => {
         const code = res.statusCode;
         if (code >= 400 && code < 500 && body && typeof body === 'object') {
             res.status(200);
+            res.locals.softError = true;
             return json({ ...body, success: false, httpStatus: code });
         }
         return json(body);

@@ -72,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.soeitdeveloper.soeitapp.data.Achievement
+import com.soeitdeveloper.soeitapp.data.ActivityEntry
 import com.soeitdeveloper.soeitapp.data.Catalog
 import com.soeitdeveloper.soeitapp.data.Page
 import com.soeitdeveloper.soeitapp.data.Repo
@@ -431,6 +432,16 @@ fun UploadAchievementScreen(nav: AppNav, editId: String?) {
     var description by rememberSaveable { mutableStateOf("") }
     var tags by rememberSaveable { mutableStateOf("") }
     var isPublic by rememberSaveable { mutableStateOf(true) }
+    var activityCode by rememberSaveable { mutableStateOf("") }
+    var durationHours by rememberSaveable { mutableStateOf("") }
+    var durationWeeks by rememberSaveable { mutableStateOf("") }
+    var prizePosition by rememberSaveable { mutableStateOf("") }
+    var role by rememberSaveable { mutableStateOf("") }
+    var catalog by remember { mutableStateOf(emptyList<ActivityEntry>()) }
+    LaunchedEffect(Unit) { catalog = runCatching { Repo.activityCatalog() }.getOrDefault(emptyList()) }
+    val activities = catalog.filter { it.segment == category }
+    val activity = catalog.firstOrNull { it.code.toString() == activityCode }
+    fun resetScoring() { activityCode = ""; durationHours = ""; durationWeeks = ""; prizePosition = ""; role = "" }
     val files = remember { mutableStateListOf<Upload>() }
     var existingFiles by remember { mutableIntStateOf(0) }
     var errors by remember { mutableStateOf(mapOf<String, String>()) }
@@ -449,6 +460,8 @@ fun UploadAchievementScreen(nav: AppNav, editId: String?) {
             title = a.title; category = a.category; level = a.level; date = a.date?.take(10).orEmpty()
             institution = a.institution.orEmpty(); description = a.description.orEmpty(); tags = a.tags.joinToString(", ")
             isPublic = a.isPublic; existingFiles = a.proofFiles.size
+            activityCode = a.activityCode?.toString().orEmpty(); durationHours = a.durationHours.orEmpty()
+            durationWeeks = a.durationWeeks.orEmpty(); prizePosition = a.prizePosition.orEmpty(); role = a.role.orEmpty()
         } catch (e: Exception) { toast(e.userMessage()) } finally { loadingEdit = false }
     }
 
@@ -467,6 +480,10 @@ fun UploadAchievementScreen(nav: AppNav, editId: String?) {
             if (level.isEmpty()) put("level", "Choose a level")
             if (date.isEmpty()) put("date", "Choose the date")
             if (description.isBlank()) put("description", "Add a short description")
+            if (activities.isNotEmpty() && activity == null) put("activityCode", "Choose the official activity")
+            if (activity?.needsHours == true && (durationHours.toDoubleOrNull() ?: 0.0) <= 0.0) put("durationHours", "Duration in hours is required")
+            if (activity?.needsWeeks == true && (durationWeeks.toDoubleOrNull() ?: 0.0) <= 0.0) put("durationWeeks", "Duration in weeks is required")
+            if (activity != null && activity.roles.isNotEmpty() && role.isEmpty()) put("role", "Choose your role")
             if (editId == null && files.isEmpty()) put("files", "Attach at least one certificate or proof")
         }
         errors = e
@@ -475,7 +492,11 @@ fun UploadAchievementScreen(nav: AppNav, editId: String?) {
         scope.launch {
             try {
                 val fields = mapOf("title" to title.trim(), "category" to category, "level" to level, "date" to date,
-                    "institution" to institution.trim(), "description" to description.trim(), "tags" to tags.trim(), "isPublic" to isPublic)
+                    "institution" to institution.trim(), "description" to description.trim(), "tags" to tags.trim(), "isPublic" to isPublic,
+                    "activityCode" to activity?.code, "durationHours" to durationHours.takeIf { activity?.needsHours == true && it.isNotBlank() },
+                    "durationWeeks" to durationWeeks.takeIf { activity?.needsWeeks == true && it.isNotBlank() },
+                    "prizePosition" to prizePosition.takeIf { activity?.hasPrize == true && it.isNotBlank() },
+                    "role" to role.takeIf { activity?.roles?.isNotEmpty() == true && it.isNotBlank() })
                 val msg = if (editId == null) Repo.createAchievement(fields, files.toList()) else Repo.updateAchievement(editId, fields, files.toList())
                 toast(msg)
                 if (editId == null) nav.top(Dest.Achievements) else nav.back()
@@ -494,7 +515,24 @@ fun UploadAchievementScreen(nav: AppNav, editId: String?) {
             )
         }
         AppField(title, { title = it; errors = errors - "title" }, "Title", error = errors["title"], placeholder = "e.g. NPTEL certificate in Data Structures")
-        DropdownField(category, Catalog.ACHIEVEMENT_CATEGORIES, { category = it; errors = errors - "category" }, "Category", error = errors["category"])
+        DropdownField(category, Catalog.ACHIEVEMENT_CATEGORIES, { if (it != category) resetScoring(); category = it; errors = errors - "category" }, "Category", error = errors["category"])
+        if (activities.isNotEmpty()) {
+            DropdownField(activityCode, activities.map { it.code.toString() }, { if (it != activityCode) resetScoring(); activityCode = it; errors = errors - "activityCode" },
+                "Official activity", error = errors["activityCode"],
+                optionLabel = { c -> activities.firstOrNull { it.code.toString() == c }?.let { "${it.code}. ${it.name}" } ?: c })
+            activity?.let { a ->
+                Text((a.points?.let { "$it pts" } ?: "Points depend on level / role") + " · max ${a.maxLimit} pts for this activity" + (a.evidence?.let { " · Evidence: $it" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
+            }
+        }
+        if (activity?.needsHours == true) AppField(durationHours, { durationHours = it.filter { c -> c.isDigit() || c == '.' }; errors = errors - "durationHours" },
+            "Duration (hours)", error = errors["durationHours"], placeholder = "At least ${activity.minDurationHours ?: 40} hours")
+        if (activity?.needsWeeks == true) AppField(durationWeeks, { durationWeeks = it.filter { c -> c.isDigit() }; errors = errors - "durationWeeks" },
+            "Duration (weeks)", error = errors["durationWeeks"], placeholder = "1 week = 10 pts, 2 weeks = 20 pts")
+        if (activity?.hasPrize == true) DropdownField(prizePosition, listOf("", "1st", "2nd", "3rd"), { prizePosition = it }, "Prize / recognition",
+            optionLabel = { mapOf("" to "Participation only", "1st" to "1st / Winner", "2nd" to "2nd / Runner-up", "3rd" to "3rd")[it] ?: it })
+        if (activity != null && activity.roles.isNotEmpty()) DropdownField(role, activity.roles.keys.toList(), { role = it; errors = errors - "role" }, "Your role",
+            error = errors["role"], optionLabel = { r -> r.split(" ").joinToString(" ") { w -> w.replaceFirstChar(Char::uppercase) } + " (${activity.roles[r]} pts)" })
         DropdownField(level, Catalog.LEVELS, { level = it; errors = errors - "level" }, "Level", error = errors["level"])
         DateField(date, { date = it; errors = errors - "date" }, "Date achieved", error = errors["date"], allowFuture = false)
         AppField(institution, { institution = it }, "Organised by (optional)", placeholder = "Institution or organiser")

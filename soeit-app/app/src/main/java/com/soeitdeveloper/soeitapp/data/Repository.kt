@@ -52,6 +52,7 @@ object Repo {
 
     // ── Achievements (student) ───────────────────────────────────────────────────────────
     suspend fun studentStats(): StudentStats = StudentStats.from(Api.get("/achievements/stats"))
+    suspend fun activityCatalog(): List<ActivityEntry> = ActivityEntry.listFrom(Api.get("/achievements/guidelines"))
 
     suspend fun myAchievements(status: String? = null, page: Int = 1): Page<Achievement> {
         val b = Api.get("/achievements/my", mapOf("status" to status, "page" to page, "limit" to 20))

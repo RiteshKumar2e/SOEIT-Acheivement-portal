@@ -95,3 +95,15 @@ exports.authorize = (...roles) => {
         next();
     };
 };
+
+/**
+ * Optional department boundary for faculty. Off by default because SOEIT faculty currently review
+ * every department; set FACULTY_DEPARTMENT_SCOPE=true to limit each faculty member to students of
+ * their own department. Returns the department to enforce, or null when no restriction applies.
+ */
+exports.facultyScope = (req) => {
+    if (process.env.FACULTY_DEPARTMENT_SCOPE !== 'true') return null;
+    if (!req.user || req.user.role !== 'faculty') return null;
+    const dept = req.user.department;
+    return dept && dept !== 'Other' ? dept : null;
+};

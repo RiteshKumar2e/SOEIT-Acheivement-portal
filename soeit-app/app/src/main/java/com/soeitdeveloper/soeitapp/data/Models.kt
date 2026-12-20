@@ -98,9 +98,22 @@ data class Achievement(
     val verifierName: String?,
     val verifiedAt: String?,
     val createdAt: String?,
+    val activityCode: Int? = null,
+    val durationHours: String? = null,
+    val durationWeeks: String? = null,
+    val prizePosition: String? = null,
+    val role: String? = null,
 ) {
     companion object {
-        fun from(o: JsonObject): Achievement {
+        fun from(o: JsonObject): Achievement = base(o).copy(
+            activityCode = o.int("activityCode"),
+            durationHours = o.str("durationHours"),
+            durationWeeks = o.str("durationWeeks"),
+            prizePosition = o.str("prizePosition"),
+            role = o.str("role"),
+        )
+
+        private fun base(o: JsonObject): Achievement {
             val student = o.obj("student")
             val files = o.arr("proofFiles").objects().mapNotNull { f ->
                 val url = f.str("url") ?: return@mapNotNull null
@@ -139,23 +152,46 @@ fun List<JsonObject>.toCounts(): List<CountItem> = mapNotNull { o ->
     CountItem(label, o.int("count") ?: 0, o.int("points", "totalPoints") ?: 0)
 }
 
+data class SectionAStatus(
+    val complete: Boolean,
+    val completedCount: Int,
+    val totalMandatory: Int,
+    val points: Int,
+)
+
 data class StudentStats(
     val all: Int, val approved: Int, val pending: Int, val rejected: Int,
     val totalPoints: Int, val year12Points: Int, val year34Points: Int,
     val pointsRequired: Int, val year12Required: Int, val qualified: Boolean,
+    val remainingTo100: Int, val remainingYear12: Int, val fullyCompliant: Boolean,
+    val sectionA: SectionAStatus,
     val byCategory: List<CountItem>,
     val recent: List<Achievement>,
 ) {
     companion object {
         fun from(body: JsonObject): StudentStats {
             val s = body.obj("stats") ?: JsonObject(emptyMap())
+            val totalPts = s.int("totalPoints") ?: 0
+            val y12Pts = s.int("year1and2Points") ?: 0
+            val reqTotal = s.int("pointsRequired") ?: 100
+            val reqY12 = s.int("year12Required") ?: 40
+            val secA = s.obj("sectionA")
             return StudentStats(
                 all = s.int("all") ?: 0, approved = s.int("approved") ?: 0,
                 pending = s.int("pending") ?: 0, rejected = s.int("rejected") ?: 0,
-                totalPoints = s.int("totalPoints") ?: 0,
-                year12Points = s.int("year1and2Points") ?: 0, year34Points = s.int("year3and4Points") ?: 0,
-                pointsRequired = s.int("pointsRequired") ?: 100, year12Required = s.int("year12Required") ?: 40,
+                totalPoints = totalPts,
+                year12Points = y12Pts, year34Points = s.int("year3and4Points") ?: 0,
+                pointsRequired = reqTotal, year12Required = reqY12,
                 qualified = s.bool("isQualified") ?: false,
+                remainingTo100 = s.int("remainingTo100") ?: (reqTotal - totalPts).coerceAtLeast(0),
+                remainingYear12 = s.int("remainingYear12") ?: (reqY12 - y12Pts).coerceAtLeast(0),
+                fullyCompliant = s.bool("isFullyCompliant") ?: false,
+                sectionA = SectionAStatus(
+                    complete = secA?.bool("complete") ?: false,
+                    completedCount = secA?.int("completedCount") ?: 0,
+                    totalMandatory = secA?.int("totalMandatory") ?: 5,
+                    points = secA?.int("points") ?: 0,
+                ),
                 byCategory = s.arr("byCategory").objects().toCounts(),
                 recent = body.arr("recentActivity").objects().map(Achievement::from),
             )
@@ -390,3 +426,25 @@ data class Portfolio(
 
 /** A page of results from the admin lists. */
 data class Page<T>(val items: List<T>, val total: Int, val page: Int, val pages: Int)
+
+/** One official activity (Sl No 1-38) from GET /achievements/guidelines, the backend's single source of truth. */
+data class ActivityEntry(
+    val code: Int, val segment: String, val name: String, val points: Int?, val maxLimit: Int,
+    val minDurationHours: Int?, val evidence: String?, val roles: Map<String, Int>,
+) {
+    val needsHours get() = (minDurationHours ?: 0) > 0 || code == 25
+    val needsWeeks get() = code == 38
+    val hasPrize get() = code in 7..11 || code in 21..24
+
+    companion object {
+        fun listFrom(body: JsonObject): List<ActivityEntry> = body.arr("catalog").objects().mapNotNull { o ->
+            val code = o.int("code") ?: return@mapNotNull null
+            ActivityEntry(
+                code = code, segment = o.str("segment").orEmpty(), name = o.str("name") ?: "Activity $code",
+                points = o.int("points"), maxLimit = o.int("maxLimit") ?: 0,
+                minDurationHours = o.int("minDurationHours"), evidence = o.str("evidence"),
+                roles = o.obj("roles")?.let { r -> r.keys.associateWith { k -> r.int(k) ?: 0 } } ?: emptyMap(),
+            )
+        }
+    }
+}

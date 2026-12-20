@@ -29,7 +29,8 @@ const cacheMiddleware = (duration) => (req, res, next) => {
         res.sendResponse = res.send;
         res.send = (body) => {
             // Only successful responses are cached; errors (403, 404, 500) must not be replayed as 200s.
-            if (res.statusCode >= 200 && res.statusCode < 300) cache.set(key, body, duration);
+            // Soft errors (4xx sent as 200 for the web client) are errors too.
+            if (res.statusCode >= 200 && res.statusCode < 300 && !res.locals.softError) cache.set(key, body, duration);
             res.sendResponse(body);
         };
         next();

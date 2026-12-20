@@ -275,6 +275,12 @@ const initSchema = async (client) => {
     `ALTER TABLE users ADD COLUMN profile_public INTEGER DEFAULT 0`,
     // Tokens issued before the last password change are rejected (additive column, safe to re-run).
     `ALTER TABLE users ADD COLUMN password_changed_at TEXT`,
+    // Scoring inputs are stored so verification and edits recalculate from exactly what was submitted.
+    `ALTER TABLE achievements ADD COLUMN activity_code INTEGER`,
+    `ALTER TABLE achievements ADD COLUMN duration_hours REAL`,
+    `ALTER TABLE achievements ADD COLUMN duration_weeks REAL`,
+    `ALTER TABLE achievements ADD COLUMN prize_position TEXT`,
+    `ALTER TABLE achievements ADD COLUMN activity_role TEXT`,
     // One batch format everywhere: "2022-2026" becomes "2022-26" (safe to re-run).
     `UPDATE users SET batch = substr(batch, 1, 5) || substr(batch, 8, 2) WHERE batch GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]'`
   ];
