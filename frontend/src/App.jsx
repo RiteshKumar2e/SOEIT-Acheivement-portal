@@ -41,6 +41,7 @@ const UserManual = lazy(() => import('./pages/public/UserManual'));
 const FeaturesPage = lazy(() => import('./pages/public/FeaturesPage'));
 const Accessibility = lazy(() => import('./pages/public/Accessibility'));
 const PrivacyPreferences = lazy(() => import('./pages/public/PrivacyPreferences'));
+const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage'));
 
 // Auth Pages
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
@@ -174,14 +175,7 @@ function App() {
           </Route>
 
           {/* Catch All */}
-          <Route path="*" element={
-            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-primary)', gap: '1rem' }}>
-              <div style={{ fontSize: '6rem', fontWeight: 900, fontFamily: 'Space Grotesk', color: 'var(--brand-600)' }}>404</div>
-              <h1 style={{ color: 'var(--text-secondary)', fontSize: '1.875rem' }}>Page Not Found</h1>
-              <p style={{ color: 'var(--text-muted)' }}>The page you're looking for doesn't exist.</p>
-              <a href="/" className="btn btn-primary">Go Home</a>
-            </div>
-          } />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </AuthProvider>
