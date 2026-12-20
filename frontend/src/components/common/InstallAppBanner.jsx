@@ -42,6 +42,11 @@ const InstallAppBanner = () => {
         };
 
         const onPrompt = (e) => {
+            if (!autoAllowed) {
+                setDeferred(e);
+                return;
+            }
+            // Hold the native prompt so our custom banner can trigger e.prompt() after cookie consent.
             e.preventDefault();
             setDeferred(e);
             reveal();
